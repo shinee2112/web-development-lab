@@ -10,7 +10,7 @@ document.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{document.
 // Products managed from the admin dashboard
 async function loadProducts(){
   if(!window.aquaSupabase)return;
-  const {data,error}=await window.aquaSupabase.from("products").select("id,name,description,price,category,image_url,stock,created_at,is_new").order("created_at",{ascending:false});
+  const {data,error}=await window.aquaSupabase.from("products").select("id,name,description,price,category,image_url,stock,created_at,is_new,discount_percent").order("created_at",{ascending:false});
   if(error){console.error("Products load error:",error.message);return}
   const hero=document.querySelector("#heroProductVisual");
   if(hero&&data&&data.length){
@@ -44,12 +44,16 @@ async function loadProducts(){
       hero.classList.remove("has-featured-product");
     }
   }
-  const grid=document.querySelector(".products");
-  grid.querySelectorAll("article:not([data-dynamic-product])").forEach(card=>card.remove());
-  grid.querySelectorAll("[data-dynamic-product]").forEach(card=>card.remove());
-  (data||[]).forEach(product=>{
+  const grid=document.querySelector("#productGrid");
+  const saleGrid=document.querySelector("#saleProductGrid");
+  const saleSection=document.querySelector("#saleSection");
+  [grid,saleGrid].forEach(target=>{if(target)target.replaceChildren()});
+  const makeCard=product=>{
     const id="db_"+product.id;
-    catalog[id]={name:product.name,price:Number(product.price)||0};
+    const originalPrice=Number(product.price)||0;
+    const discount=Math.max(0,Math.min(90,Number(product.discount_percent)||0));
+    const salePrice=Math.round(originalPrice*(100-discount)/100);
+    catalog[id]={name:product.name,price:discount>0?salePrice:originalPrice};
     const card=document.createElement("article");card.dataset.dynamicProduct="true";card.dataset.category=product.category||"home";
     const art=document.createElement("div");art.className="product-art";
     if(product.image_url){const img=document.createElement("img");img.src=product.image_url;img.alt=product.name;img.loading="lazy";img.onerror=()=>{img.remove();art.textContent="💧"};art.append(img)}else{art.textContent="💧"}
@@ -64,7 +68,8 @@ async function loadProducts(){
     }
     const title=document.createElement("h3");title.textContent=product.name;
     const desc=document.createElement("p");desc.textContent=product.description||"";
-    const price=document.createElement("strong");price.textContent=fmt(Number(product.price)||0);
+    const price=document.createElement("strong");price.textContent=fmt(discount>0?salePrice:originalPrice);
+    if(discount>0){card.classList.add("sale-product-card");const oldPrice=document.createElement("del");oldPrice.textContent=fmt(originalPrice);const badge=document.createElement("span");badge.className="sale-discount-badge";badge.textContent="-"+discount+"%";card.append(badge);price.classList.add("sale-price");card.append(oldPrice);}
     const stock=document.createElement("p");stock.className="product-stock";
     if(product.stock===null||product.stock===undefined){stock.textContent="Үлдэгдэл: тодорхойгүй"}
     else if(Number(product.stock)===0){stock.textContent="Дууссан";stock.classList.add("out-of-stock")}
@@ -73,15 +78,21 @@ async function loadProducts(){
     const unavailable=product.stock!==null&&product.stock!==undefined&&Number(product.stock)<=0;
     add.textContent=unavailable?"Бараа дууссан":"Сагсанд нэмэх +";add.disabled=unavailable;
     add.addEventListener("click",()=>{cart[id]=(cart[id]||0)+1;draw();drawer.classList.add("open");overlay.classList.add("open")});
-    card.append(art,label,title,desc,price,stock,add);grid.append(card);
+    card.append(art,label,title,desc,price,stock,add);return card;
+  };
+  (data||[]).forEach(product=>{
+    const card=makeCard(product);
+    if(grid)grid.append(card);
+    if(Number(product.discount_percent)>0&&saleGrid)saleGrid.append(makeCard(product));
   });
+  if(saleSection)saleSection.hidden=!saleGrid||saleGrid.children.length===0;
   const active=document.querySelector(".filters button.active")?.dataset.filter||"all";
-  grid.querySelectorAll("article").forEach(card=>card.hidden=active!=="all"&&card.dataset.category!==active);
+  document.querySelectorAll("#productGrid article,#saleProductGrid article").forEach(card=>card.hidden=active!=="all"&&card.dataset.category!==active);
 }
 async function loadAdminProducts(){
   const list=document.querySelector("#adminProductList");if(!list||!window.aquaSupabase)return;
   list.textContent="Бараануудыг ачаалж байна...";
-  const {data,error}=await window.aquaSupabase.from("products").select("id,name,price,category,stock").order("created_at",{ascending:false});
+  const {data,error}=await window.aquaSupabase.from("products").select("id,name,price,category,stock,discount_percent").order("created_at",{ascending:false});
   if(error){list.textContent="Бараа уншихад алдаа: "+error.message;return}
   list.replaceChildren();
   if(!data.length){list.textContent="Одоогоор админаас нэмсэн бараа алга.";return}
@@ -100,13 +111,25 @@ async function loadAdminProducts(){
       await loadProducts();await loadAdminProducts();
     });
     stockEditor.append(stockInput,saveStock);
+    const discountEditor=document.createElement("div");discountEditor.className="admin-stock-editor";
+    const discountInput=document.createElement("input");discountInput.type="number";discountInput.min="0";discountInput.max="90";discountInput.step="1";discountInput.value=product.discount_percent??0;discountInput.setAttribute("aria-label",product.name+" хямдралын хувь");
+    const saveDiscount=document.createElement("button");saveDiscount.type="button";saveDiscount.textContent="Хямдрал хадгалах";
+    saveDiscount.addEventListener("click",async()=>{
+      const value=Number(discountInput.value);
+      if(!Number.isInteger(value)||value<0||value>90){alert("Хямдралын хувийг 0–90 хооронд бүхэл тоогоор оруулна уу.");return}
+      saveDiscount.disabled=true;saveDiscount.textContent="Хадгалж байна...";
+      const {error:discountError}=await window.aquaSupabase.from("products").update({discount_percent:value}).eq("id",product.id);
+      if(discountError){alert("Хямдрал хадгалахад алдаа: "+discountError.message);saveDiscount.disabled=false;saveDiscount.textContent="Хямдрал хадгалах";return}
+      await loadProducts();await loadAdminProducts();
+    });
+    discountEditor.append(discountInput,saveDiscount);
     const remove=document.createElement("button");remove.type="button";remove.textContent="Устгах";remove.addEventListener("click",async()=>{
       if(!confirm(product.name+" барааг устгах уу?"))return;
       const {error:deleteError}=await window.aquaSupabase.from("products").delete().eq("id",product.id);
       if(deleteError){alert("Устгахад алдаа: "+deleteError.message);return}
       await loadProducts();await loadAdminProducts();
     });
-    row.append(info,stockEditor,remove);list.append(row);
+    row.append(info,stockEditor,discountEditor,remove);list.append(row);
   });
 }
 const adminProductForm=document.querySelector("#adminProductForm");
@@ -119,8 +142,8 @@ if(adminProductForm)adminProductForm.addEventListener("submit",async event=>{
   const fd=new FormData(adminProductForm);
   const imageFile=fd.get("product_image");
   const stockValue=String(fd.get("stock")??"").trim();
-  const payload={name:String(fd.get("name")).trim(),description:String(fd.get("description")).trim(),price:Number(fd.get("price")),category:String(fd.get("category")),image_url:"",stock:stockValue===""?null:Number(stockValue),is_new:true};
-  if(!payload.name||!Number.isFinite(payload.price)||payload.price<0|| (payload.stock!==null&&(!Number.isInteger(payload.stock)||payload.stock<0))){message.textContent="Барааны нэр, үнэ болон үлдэгдлийг зөв оруулна уу.";return}
+  const payload={name:String(fd.get("name")).trim(),description:String(fd.get("description")).trim(),price:Number(fd.get("price")),category:String(fd.get("category")),image_url:"",stock:stockValue===""?null:Number(stockValue),is_new:true,discount_percent:Number(fd.get("discount_percent")||0)};
+  if(!payload.name||!Number.isFinite(payload.price)||payload.price<0|| (payload.stock!==null&&(!Number.isInteger(payload.stock)||payload.stock<0))||!Number.isInteger(payload.discount_percent)||payload.discount_percent<0||payload.discount_percent>90){message.textContent="Барааны нэр, үнэ болон үлдэгдлийг зөв оруулна уу.";return}
   if(imageFile&&imageFile.size>5*1024*1024){message.textContent="Зургийн хэмжээ 5 MB-аас бага байх ёстой.";return}
   submit.disabled=true;
   if(imageFile&&imageFile.size){
