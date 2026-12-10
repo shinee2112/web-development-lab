@@ -221,3 +221,16 @@ body.dark .admin-dashboard-head h1{color:#e4edf5}
 body.dark .admin-dashboard-head p{color:#a8bac8}
 body.dark .admin-dashboard .admin-order{background:#203447}
 @media(max-width:650px){.admin-dashboard{margin:18px 12px;padding:18px}.admin-dashboard-head{align-items:flex-start;flex-direction:column}.admin-dashboard .admin-orders{grid-template-columns:1fr}}
+
+/* Admin delivery address and cancellation controls */
+.admin-order-address{margin:10px 0;padding:10px 12px;border-radius:9px;background:#edf7fc;font-size:12px;color:#31536b;overflow-wrap:anywhere}
+.admin-order-address p{margin:0 0 5px}
+.admin-order-address a{color:#087fbd;font-weight:800;text-decoration:none}
+.admin-order-address a:hover{text-decoration:underline}
+.admin-cancel-order{margin-top:12px;padding:9px 13px;border:1px solid #e8b8b8;border-radius:8px;background:#fff4f4;color:#b42323;font-weight:800;cursor:pointer}
+.admin-cancel-order:hover{background:#ffe5e5}
+.admin-canceled-label{margin:12px 0 0;padding:8px 10px;border-radius:8px;background:#fceeee;color:#a52a2a;font-size:12px;font-weight:800}
+body.dark .admin-order-address{background:#263c4d;color:#dceaf5}
+body.dark .admin-order-address a{color:#8bd7ff}
+body.dark .admin-cancel-order{background:#492d35;border-color:#75404a;color:#ffc3c3}
+body.dark .admin-canceled-label{background:#492d35;color:#ffc3c3}
