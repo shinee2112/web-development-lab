@@ -517,3 +517,8 @@ body.dark .admin-sale-status{color:#b6c3ce}
 .qpay-demo-panel p{font-size:13px;font-weight:700}
 .qpay-demo-panel small{display:block;font-size:11px}
 body.dark .qpay-demo-panel{background:#17392f;color:#d4f5e7;border-color:#318e70}
+
+/* Typed delivery address field */
+.delivery-location textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0 10px;padding:12px 14px;border:1px solid #cbdde8;border-radius:9px;background:#fff;color:#18384e;font:inherit;font-size:13px;line-height:1.5;resize:vertical;min-height:82px}
+.delivery-location textarea:focus{outline:2px solid #9bdcf7;border-color:#168bc2}
+body.dark .delivery-location textarea{background:#101c28;border-color:#40576b;color:#e4edf5}
