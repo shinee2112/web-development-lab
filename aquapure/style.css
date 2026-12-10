@@ -160,3 +160,9 @@ body.dark .order-item{border-color:#344b5e;color:#dceaf5}
 .auth-card [hidden] {
   display: none !important;
 }
+
+
+/* Ensure hidden login-only fields stay hidden despite label display styles */
+.auth-card #authNameWrap[hidden] {
+  display: none !important;
+}
