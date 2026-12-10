@@ -60,10 +60,37 @@ async function showAccount(user){
   document.querySelector("#accountEmail").textContent=user.email||"";
   document.querySelector("#authTitle").textContent="Миний бүртгэл";
   accountButton.textContent="Миний account";
+  const adminPanel=document.querySelector("#adminPanel");
+  adminPanel.hidden=true;
   const orders=document.querySelector("#myOrders");orders.textContent="Захиалгуудыг ачаалж байна...";
   const {data,error}=await window.aquaSupabase.from("orders").select("id,created_at,items,total,status").eq("user_id",user.id).order("created_at",{ascending:false});
-  if(error){orders.textContent="Захиалгыг уншихад алдаа гарлаа.";return}
-  orders.innerHTML=data.length?data.map(o=>{const date=new Date(o.created_at).toLocaleDateString("mn-MN");const lines=(o.items||[]).map(i=>`${i.name} × ${i.quantity}`).join(", ");return `<article class="order-item"><b>${date} · ${o.status}</b><p>${lines}</p><strong>${fmt(o.total)}</strong></article>`}).join(""):"Захиалга одоогоор алга."
+  if(error){orders.textContent="Захиалгыг уншихад алдаа гарлаа: "+error.message}
+  else orders.innerHTML=data.length?data.map(o=>{const date=new Date(o.created_at).toLocaleDateString("mn-MN");const lines=(o.items||[]).map(i=>`${i.name} × ${i.quantity}`).join(", ");return `<article class="order-item"><b>${date} · ${o.status}</b><p>${lines}</p><strong>${fmt(o.total)}</strong></article>`}).join(""):"Захиалга одоогоор алга.";
+
+  const {data:adminRecord,error:adminCheckError}=await window.aquaSupabase.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+  if(adminCheckError||!adminRecord)return;
+  adminPanel.hidden=false;
+  const countEl=document.querySelector("#adminOrderCount");
+  const list=document.querySelector("#adminOrders");
+  list.textContent="Бүх захиалгыг ачаалж байна...";
+  const {data:allOrders,error:allError}=await window.aquaSupabase.from("orders").select("id,created_at,customer_name,phone,items,total,status").order("created_at",{ascending:false});
+  if(allError){list.textContent="Админ захиалга уншихад алдаа гарлаа: "+allError.message;return}
+  countEl.textContent=String(allOrders.length);
+  list.replaceChildren();
+  if(!allOrders.length){list.textContent="Одоогоор захиалга байхгүй.";return}
+  allOrders.forEach(order=>{
+    const card=document.createElement("article");card.className="admin-order";
+    const heading=document.createElement("div");heading.className="admin-order-heading";
+    const id=document.createElement("strong");id.textContent="#"+order.id;
+    const status=document.createElement("span");status.textContent=order.status||"Шинэ";
+    heading.append(id,status);card.append(heading);
+    const customer=document.createElement("p");customer.textContent=(order.customer_name||"Нэргүй")+" · "+(order.phone||"Утасгүй");card.append(customer);
+    const items=document.createElement("p");items.textContent=(order.items||[]).map(item=>(item.name||"Бүтээгдэхүүн")+" × "+item.quantity).join(", ");card.append(items);
+    const footer=document.createElement("div");footer.className="admin-order-footer";
+    const total=document.createElement("strong");total.textContent=fmt(Number(order.total)||0);
+    const date=document.createElement("time");date.textContent=new Date(order.created_at).toLocaleString("mn-MN");
+    footer.append(total,date);card.append(footer);list.append(card);
+  });
 }
 forgotPassword.addEventListener("click",async()=>{
   if(!window.aquaSupabase){authMessage.textContent="Supabase тохиргоо хийгдээгүй байна.";return}
