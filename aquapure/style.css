@@ -234,3 +234,26 @@ body.dark .admin-order-address{background:#263c4d;color:#dceaf5}
 body.dark .admin-order-address a{color:#8bd7ff}
 body.dark .admin-cancel-order{background:#492d35;border-color:#75404a;color:#ffc3c3}
 body.dark .admin-canceled-label{background:#492d35;color:#ffc3c3}
+
+
+/* Admin product manager */
+.admin-product-manager{margin-top:30px;padding-top:24px;border-top:1px solid #dce9f1}
+.admin-product-manager h2{margin:0 0 6px;color:#15354e}
+.admin-product-manager>p{margin:0 0 18px;color:#6b8495;font-size:13px}
+.admin-product-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:18px;background:#fff;border:1px solid #dce9f1;border-radius:12px}
+.admin-product-form label{display:block;color:#38566d;font-size:12px;font-weight:800}
+.admin-product-form input,.admin-product-form select,.admin-product-form textarea{display:block;width:100%;margin-top:6px;padding:11px;border:1px solid #d7e6ef;border-radius:8px;background:#fff;color:#16324a;font:inherit;font-size:13px}
+.admin-product-description{grid-column:1/-1}
+.admin-product-form button{justify-self:start}
+#adminProductMessage{grid-column:1/-1;margin:0;color:#087fbd;font-size:12px}
+.admin-product-list{display:grid;gap:8px;margin-top:12px}
+.admin-product-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid #dce9f1;border-radius:9px;background:#fff;color:#31536b;font-size:13px}
+.admin-product-row button{border:1px solid #e8b8b8;border-radius:7px;background:#fff4f4;color:#b42323;padding:7px 11px;font-weight:800;cursor:pointer}
+body.dark .admin-product-manager{border-color:#344b5e}
+body.dark .admin-product-manager h2,body.dark .admin-product-manager h3{color:#e4edf5}
+body.dark .admin-product-manager>p{color:#a8bac8}
+body.dark .admin-product-form,body.dark .admin-product-row{background:#203447;border-color:#344b5e;color:#dceaf5}
+body.dark .admin-product-form label{color:#dceaf5}
+body.dark .admin-product-form input,body.dark .admin-product-form select,body.dark .admin-product-form textarea{background:#101c28;border-color:#40576b;color:#e4edf5}
+body.dark .admin-product-row button{background:#492d35;border-color:#75404a;color:#ffc3c3}
+@media(max-width:600px){.admin-product-form{grid-template-columns:1fr}.admin-product-description{grid-column:auto}.admin-product-row{align-items:flex-start;flex-direction:column}}
