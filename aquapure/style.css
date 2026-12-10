@@ -283,3 +283,16 @@ body.dark .admin-product-form input[type=file]{background:#101c28}
 .customer-cancel-order:hover{background:#ffe0e0;transform:translateY(-1px)}
 .customer-cancel-order:disabled{opacity:.6;cursor:wait;transform:none}
 body.dark .customer-cancel-order{background:#482b32;border-color:#a94b56;color:#ffd8dc}
+
+
+/* Product inventory visibility and admin stock editor */
+.product-stock{margin:8px 0 12px!important;font-size:12px!important;font-weight:800;color:#16804a!important}
+.product-stock.low-stock{color:#b7791f!important}
+.product-stock.out-of-stock{color:#c53030!important}
+.products .add:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.admin-stock-editor{display:flex;gap:7px;align-items:center;margin:10px 0}
+.admin-stock-editor input{width:105px;min-width:0;padding:9px;border:1px solid #d7e6ef;border-radius:7px}
+.admin-stock-editor button{padding:9px 10px;border:0;border-radius:7px;background:#087fbd;color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+.admin-stock-editor button:disabled{opacity:.6;cursor:wait}
+body.dark .admin-stock-editor input{background:#101c28;border-color:#40576b;color:#e4edf5}
+body.dark .product-stock{color:#7ee0a3!important}
