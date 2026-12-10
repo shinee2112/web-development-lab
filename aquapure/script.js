@@ -22,6 +22,14 @@ async function loadProducts(){
       const details=document.createElement("span");details.className="hero-product-details";details.textContent=latest.name+" · "+fmt(Number(latest.price)||0);
       float.append(tag,details);
     }
+    const oldHeroBadge=hero.querySelector(".hero-product-new-badge");
+    if(oldHeroBadge)oldHeroBadge.remove();
+    if(latest.is_new===true){
+      const heroBadge=document.createElement("span");
+      heroBadge.className="hero-product-new-badge";
+      heroBadge.textContent="NEW";
+      hero.append(heroBadge);
+    }
     const oldImage=hero.querySelector(".hero-product-image");
     if(oldImage)oldImage.remove();
     if(latest.image_url){
