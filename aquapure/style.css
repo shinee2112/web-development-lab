@@ -182,3 +182,24 @@ body.dark .order-item{border-color:#344b5e;color:#dceaf5}
 }
 .auth-forgot:hover { text-decoration: underline; }
 .auth-forgot[hidden] { display: none !important; }
+
+
+/* Admin dashboard */
+.admin-panel{margin-top:24px;padding-top:20px;border-top:1px solid #dce9f1}
+.admin-panel h2{margin-bottom:14px}
+.admin-stats{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-radius:12px;background:#eaf6fc;color:#17445f}
+.admin-stats span{font-size:14px;font-weight:700}
+.admin-stats strong{font-size:30px;color:#087fbd}
+.admin-orders{display:grid;gap:10px;margin-top:14px}
+.admin-order{padding:13px;border:1px solid #dce9f1;border-radius:10px;color:#31536b;font-size:13px;overflow-wrap:anywhere}
+.admin-order p{margin:8px 0}
+.admin-order-heading,.admin-order-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-order-heading span{padding:4px 9px;border-radius:20px;background:#eaf6fc;color:#087fbd;font-size:11px;font-weight:700}
+.admin-order-footer{padding-top:8px;border-top:1px solid #e7eff4}
+.admin-order-footer strong{color:#087fbd}
+.admin-order-footer time{font-size:11px;color:#6b8495;text-align:right}
+body.dark .admin-panel{border-color:#344b5e}
+body.dark .admin-stats{background:#203447;color:#dceaf5}
+body.dark .admin-order{border-color:#344b5e;color:#dceaf5}
+body.dark .admin-order-heading span{background:#173e56;color:#9edcff}
+body.dark .admin-order-footer{border-color:#344b5e}
