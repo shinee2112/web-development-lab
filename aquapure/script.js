@@ -12,6 +12,25 @@ async function loadProducts(){
   if(!window.aquaSupabase)return;
   const {data,error}=await window.aquaSupabase.from("products").select("id,name,description,price,category,image_url,stock,created_at,is_new").order("created_at",{ascending:false});
   if(error){console.error("Products load error:",error.message);return}
+  const hero=document.querySelector("#heroProductVisual");
+  if(hero&&data&&data.length){
+    const latest=data[0];
+    const float=hero.querySelector("#heroProductFloat");
+    if(float)float.textContent=latest.name+" · "+fmt(Number(latest.price)||0);
+    const oldImage=hero.querySelector(".hero-product-image");
+    if(oldImage)oldImage.remove();
+    if(latest.image_url){
+      const image=document.createElement("img");
+      image.className="hero-product-image";
+      image.src=latest.image_url;
+      image.alt=latest.name;
+      image.onerror=()=>{image.remove()};
+      hero.append(image);
+      hero.classList.add("has-featured-product");
+    }else{
+      hero.classList.remove("has-featured-product");
+    }
+  }
   const grid=document.querySelector(".products");
   grid.querySelectorAll("article:not([data-dynamic-product])").forEach(card=>card.remove());
   grid.querySelectorAll("[data-dynamic-product]").forEach(card=>card.remove());
