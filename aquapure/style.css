@@ -373,3 +373,7 @@ body.dark .hero-product-details{color:#e4edf5}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+#heroProductVisual{position:relative}
+.hero-product-new-badge{position:absolute;top:18px;left:18px;z-index:4;display:inline-flex;align-items:center;padding:8px 14px;border-radius:8px;background:#e53935;color:#fff;font-size:13px;font-weight:900;letter-spacing:1px;box-shadow:0 5px 16px rgba(229,57,53,.25);animation:aquaBadgePulse 2.8s ease-in-out infinite}
+@media(max-width:760px){.hero-product-new-badge{top:12px;left:12px;padding:6px 11px;font-size:11px}}
