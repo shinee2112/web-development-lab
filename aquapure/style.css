@@ -377,3 +377,24 @@ body.dark .hero-product-details{color:#e4edf5}
 #heroProductVisual{position:relative}
 .hero-product-new-badge{position:absolute;top:18px;left:18px;z-index:4;display:inline-flex;align-items:center;padding:8px 14px;border-radius:8px;background:#e53935;color:#fff;font-size:13px;font-weight:900;letter-spacing:1px;box-shadow:0 5px 16px rgba(229,57,53,.25);animation:aquaBadgePulse 2.8s ease-in-out infinite}
 @media(max-width:760px){.hero-product-new-badge{top:12px;left:12px;padding:6px 11px;font-size:11px}}
+
+
+/* Consistent typography for order buttons */
+.primary,#checkout{
+  font-family:Manrope,Arial,sans-serif;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.15px;
+  line-height:1.35;
+}
+#checkout{
+  display:block;
+  width:100%;
+  min-height:48px;
+  padding:13px 18px;
+  border-radius:10px;
+  text-align:center;
+  white-space:normal;
+}
+#checkout:hover{background:#066da5;transform:translateY(-2px);box-shadow:0 8px 18px rgba(8,127,189,.2)}
+#checkout:active{transform:translateY(0)}
