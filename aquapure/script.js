@@ -229,6 +229,33 @@ async function showAccount(user){
   if(error){orders.textContent="Захиалгыг уншихад алдаа гарлаа: "+error.message}
   else if(!data.length){orders.textContent="Захиалга одоогоор алга."}
   else{
+    const paidOrdersForReminder=data.filter(order=>order.status==="Төлөгдсөн");
+    const reminderSection=document.querySelector("#filterReminderSection");
+    if(reminderSection){
+      const latestPaid=paidOrdersForReminder[0];
+      if(latestPaid){
+        const cycleDays=90;
+        const startDate=new Date(latestPaid.created_at);
+        const dueDate=new Date(startDate.getTime()+cycleDays*24*60*60*1000);
+        const daysLeft=Math.ceil((dueDate.getTime()-Date.now())/(24*60*60*1000));
+        const remaining=Math.max(0,Math.min(cycleDays,daysLeft));
+        const daysText=document.querySelector("#filterDaysLeft");
+        const message=document.querySelector("#filterReminderText");
+        const bar=document.querySelector("#filterProgressBar");
+        if(daysLeft>0){
+          message.textContent="Шүүлтүүрээ солих хугацаа хүртэл "+remaining+" хоног үлдлээ.";
+          daysText.textContent=remaining+" хоног";
+        }else{
+          message.textContent="Шүүлтүүр солих хугацаа болсон байна. Шинэ шүүлтүүр захиалаарай.";
+          daysText.textContent="Хугацаа болсон";
+        }
+        if(bar)bar.style.width=((cycleDays-remaining)/cycleDays*100)+"%";
+        reminderSection.hidden=false;
+        reminderSection.classList.toggle("is-due",daysLeft<=0);
+      }else{
+        reminderSection.hidden=true;
+      }
+    }
     const paidSection=document.querySelector("#paidOrdersSection"),paidList=document.querySelector("#paidOrdersList");
     const paidOrders=data.filter(order=>order.status==="Төлөгдсөн");
     if(paidSection&&paidList){
