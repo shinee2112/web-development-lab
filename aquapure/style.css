@@ -398,3 +398,36 @@ body.dark .hero-product-details{color:#e4edf5}
 }
 #checkout:hover{background:#066da5;transform:translateY(-2px);box-shadow:0 8px 18px rgba(8,127,189,.2)}
 #checkout:active{transform:translateY(0)}
+
+
+/* AI advisor call-to-action button */
+#openAiChat.white{
+  appearance:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:48px;
+  margin-top:14px;
+  padding:13px 22px;
+  border:1px solid rgba(255,255,255,.8);
+  border-radius:10px;
+  background:#fff;
+  color:#087fbd;
+  font-family:Manrope,Arial,sans-serif;
+  font-size:13px;
+  font-weight:800;
+  line-height:1.35;
+  letter-spacing:.1px;
+  box-shadow:0 5px 16px rgba(4,45,76,.12);
+  cursor:pointer;
+  transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease;
+}
+#openAiChat.white:hover{
+  background:#eaf8ff;
+  transform:translateY(-2px);
+  box-shadow:0 9px 22px rgba(4,45,76,.2);
+}
+#openAiChat.white:active{transform:translateY(0)}
+#openAiChat.white:focus-visible{outline:3px solid #bdeaff;outline-offset:3px}
+@media(max-width:760px){#openAiChat.white{min-height:46px;padding:12px 18px;font-size:12px}}
