@@ -138,18 +138,21 @@ async function loadAdminProducts(){
       await loadProducts();await loadAdminProducts();
     });
     stockEditor.append(stockInput,saveStock);
-    const discountEditor=document.createElement("div");discountEditor.className="admin-stock-editor";
-    const discountInput=document.createElement("input");discountInput.type="number";discountInput.min="0";discountInput.max="90";discountInput.step="1";discountInput.value=product.discount_percent??0;discountInput.setAttribute("aria-label",product.name+" хямдралын хувь");
-    const saveDiscount=document.createElement("button");saveDiscount.type="button";saveDiscount.textContent="Хямдрал хадгалах";
+    const discountEditor=document.createElement("div");discountEditor.className="admin-stock-editor admin-sale-editor";
+    const saleLabel=document.createElement("label");saleLabel.className="admin-sale-label";saleLabel.textContent="SALE хямдрал (%)";
+    const discountInput=document.createElement("input");discountInput.type="number";discountInput.min="0";discountInput.max="90";discountInput.step="1";discountInput.value=product.discount_percent??0;discountInput.setAttribute("aria-label",product.name+" SALE хямдралын хувь");
+    const saleStatus=document.createElement("span");saleStatus.className="admin-sale-status";saleStatus.textContent=Number(product.discount_percent)>0?"SALE идэвхтэй · -"+product.discount_percent+"%":"SALE идэвхгүй";
+    saleStatus.classList.toggle("active",Number(product.discount_percent)>0);
+    const saveDiscount=document.createElement("button");saveDiscount.type="button";saveDiscount.className="admin-sale-action";saveDiscount.textContent=Number(product.discount_percent)>0?"SALE шинэчлэх":"SALE зарлах";
     saveDiscount.addEventListener("click",async()=>{
       const value=Number(discountInput.value);
-      if(!Number.isInteger(value)||value<0||value>90){alert("Хямдралын хувийг 0–90 хооронд бүхэл тоогоор оруулна уу.");return}
+      if(!Number.isInteger(value)||value<0||value>90){alert("SALE хямдралын хувийг 0–90 хооронд бүхэл тоогоор оруулна уу.");return}
       saveDiscount.disabled=true;saveDiscount.textContent="Хадгалж байна...";
       const {error:discountError}=await window.aquaSupabase.from("products").update({discount_percent:value}).eq("id",product.id);
-      if(discountError){alert("Хямдрал хадгалахад алдаа: "+discountError.message);saveDiscount.disabled=false;saveDiscount.textContent="Хямдрал хадгалах";return}
+      if(discountError){alert("SALE тохируулахад алдаа: "+discountError.message);saveDiscount.disabled=false;saveDiscount.textContent=Number(product.discount_percent)>0?"SALE шинэчлэх":"SALE зарлах";return}
       await loadProducts();await loadAdminProducts();
     });
-    discountEditor.append(discountInput,saveDiscount);
+    discountEditor.append(saleLabel,discountInput,saleStatus,saveDiscount);
     const remove=document.createElement("button");remove.type="button";remove.textContent="Устгах";remove.addEventListener("click",async()=>{
       if(!confirm(product.name+" барааг устгах уу?"))return;
       const {error:deleteError}=await window.aquaSupabase.from("products").delete().eq("id",product.id);
