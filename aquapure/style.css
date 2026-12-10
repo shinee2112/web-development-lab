@@ -310,3 +310,10 @@ body.dark .customer-hide-order:hover{background:#482b32;color:#ffd8dc}
 /* NEW badge for products added within the last 7 days */
 .product-new-badge{position:absolute;top:12px;left:12px;z-index:2;display:inline-flex;align-items:center;padding:5px 9px;border-radius:6px;background:#e53935;color:#fff;font-size:11px;font-weight:900;letter-spacing:.5px;box-shadow:0 2px 8px #0002}
 .products article[data-dynamic-product]{position:relative}
+
+.admin-hide-cancelled{position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:#f1f4f6;color:#64748b;font-size:24px;line-height:1;cursor:pointer}
+.admin-hide-cancelled:hover{background:#fee2e2;color:#b42323}
+.admin-hide-cancelled:disabled{opacity:.5;cursor:wait}
+.admin-order{position:relative}
+body.dark .admin-hide-cancelled{background:#263746;color:#d8e2ec}
+body.dark .admin-hide-cancelled:hover{background:#482b32;color:#ffd8dc}
