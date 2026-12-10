@@ -148,7 +148,28 @@ async function showAccount(user){
   const orders=document.querySelector("#myOrders");orders.textContent="Захиалгуудыг ачаалж байна...";
   const {data,error}=await window.aquaSupabase.from("orders").select("id,created_at,items,total,status").eq("user_id",user.id).order("created_at",{ascending:false});
   if(error){orders.textContent="Захиалгыг уншихад алдаа гарлаа: "+error.message}
-  else orders.innerHTML=data.length?data.map(o=>{const date=new Date(o.created_at).toLocaleDateString("mn-MN");const lines=(o.items||[]).map(i=>`${i.name} × ${i.quantity}`).join(", ");return `<article class="order-item"><b>${date} · ${o.status}</b><p>${lines}</p><strong>${fmt(o.total)}</strong></article>`}).join(""):"Захиалга одоогоор алга.";
+  else if(!data.length){orders.textContent="Захиалга одоогоор алга."}
+  else{
+    orders.replaceChildren();
+    data.forEach(o=>{
+      const card=document.createElement("article");card.className="order-item";
+      const heading=document.createElement("b");heading.textContent=new Date(o.created_at).toLocaleDateString("mn-MN")+" · "+(o.status||"Шинэ");card.append(heading);
+      const lines=document.createElement("p");lines.textContent=(o.items||[]).map(i=>i.name+" × "+i.quantity).join(", ");card.append(lines);
+      const total=document.createElement("strong");total.textContent=fmt(o.total);card.append(total);
+      if(o.status==="Шинэ"){
+        const cancel=document.createElement("button");cancel.type="button";cancel.className="customer-cancel-order";cancel.textContent="Захиалга цуцлах";
+        cancel.addEventListener("click",async()=>{
+          if(!window.confirm("Энэ захиалгыг цуцлахдаа итгэлтэй байна уу?"))return;
+          cancel.disabled=true;cancel.textContent="Цуцалж байна...";
+          const {error:cancelError}=await window.aquaSupabase.from("orders").update({status:"Цуцалсан"}).eq("id",o.id).eq("user_id",user.id).eq("status","Шинэ");
+          if(cancelError){alert("Захиалга цуцлахад алдаа гарлаа: "+cancelError.message);cancel.disabled=false;cancel.textContent="Захиалга цуцлах";return}
+          await showAccount(user);
+        });
+        card.append(cancel);
+      }
+      orders.append(card);
+    });
+  }
 }
 async function setAdminOrderStatus(orderId,status){
   const action=status==="Цуцалсан"?"цуцлах":"шинэчлэх";
