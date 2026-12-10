@@ -58,9 +58,20 @@ if(adminProductForm)adminProductForm.addEventListener("submit",async event=>{
   const {data:{session}}=await window.aquaSupabase.auth.getSession();
   if(!session){message.textContent="Эхлээд админ эрхээр нэвтэрнэ үү.";return}
   const fd=new FormData(adminProductForm);
-  const payload={name:String(fd.get("name")).trim(),description:String(fd.get("description")).trim(),price:Number(fd.get("price")),category:String(fd.get("category")),image_url:String(fd.get("image_url")).trim()};
+  const imageFile=fd.get("product_image");
+  const payload={name:String(fd.get("name")).trim(),description:String(fd.get("description")).trim(),price:Number(fd.get("price")),category:String(fd.get("category")),image_url:""};
   if(!payload.name||!Number.isFinite(payload.price)||payload.price<0){message.textContent="Барааны нэр болон зөв үнийг оруулна уу.";return}
-  submit.disabled=true;message.textContent="Бараа хадгалж байна...";
+  if(imageFile&&imageFile.size>5*1024*1024){message.textContent="Зургийн хэмжээ 5 MB-аас бага байх ёстой.";return}
+  submit.disabled=true;
+  if(imageFile&&imageFile.size){
+    message.textContent="Зургийг байршуулж байна...";
+    const ext=(imageFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+    const imagePath=Date.now()+"-"+crypto.randomUUID()+"."+ext;
+    const {error:uploadError}=await window.aquaSupabase.storage.from("product-images").upload(imagePath,imageFile,{cacheControl:"3600",upsert:false,contentType:imageFile.type});
+    if(uploadError){submit.disabled=false;message.textContent="Зураг байршуулахад алдаа гарлаа: "+uploadError.message;return}
+    payload.image_url=window.aquaSupabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl;
+  }
+  message.textContent="Бараа хадгалж байна...";
   const {error}=await window.aquaSupabase.from("products").insert(payload);
   submit.disabled=false;
   if(error){message.textContent="Хадгалахад алдаа гарлаа: "+error.message;return}
