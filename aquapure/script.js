@@ -153,15 +153,23 @@ async function showAccount(user){
     orders.replaceChildren();
     data.forEach(o=>{
       const card=document.createElement("article");card.className="order-item";
-      const heading=document.createElement("b");heading.textContent=new Date(o.created_at).toLocaleDateString("mn-MN")+" · "+(o.status||"Шинэ");card.append(heading);
-      const lines=document.createElement("p");lines.textContent=(o.items||[]).map(i=>i.name+" × "+i.quantity).join(", ");card.append(lines);
-      const total=document.createElement("strong");total.textContent=fmt(o.total);card.append(total);
+      const heading=document.createElement("b");heading.textContent="Захиалга #"+o.id+" · "+new Date(o.created_at).toLocaleString("mn-MN");card.append(heading);
+      const status=document.createElement("p");status.className="customer-order-status";status.textContent="Төлөв: "+(o.status||"Шинэ");card.append(status);
+      const products=document.createElement("div");products.className="customer-order-products";
+      (o.items||[]).forEach(item=>{
+        const row=document.createElement("div");row.className="customer-order-product";
+        const name=document.createElement("span");name.textContent=(item.name||"Бүтээгдэхүүн")+" × "+item.quantity;
+        const price=document.createElement("strong");price.textContent=fmt((Number(item.unit_price)||0)*(Number(item.quantity)||0));
+        row.append(name,price);products.append(row);
+      });
+      card.append(products);
+      const total=document.createElement("strong");total.className="customer-order-total";total.textContent="Нийт төлсөн/төлөх дүн: "+fmt(o.total);card.append(total);
       if(o.status==="Шинэ"||o.status==="Төлбөр хүлээгдэж байна"){
         const cancel=document.createElement("button");cancel.type="button";cancel.className="customer-cancel-order";cancel.textContent="Захиалга цуцлах";
         cancel.addEventListener("click",async()=>{
           if(!window.confirm("Энэ захиалгыг цуцлахдаа итгэлтэй байна уу?"))return;
           cancel.disabled=true;cancel.textContent="Цуцалж байна...";
-          const {error:cancelError}=await window.aquaSupabase.from("orders").update({status:"Цуцалсан"}).eq("id",o.id).eq("user_id",user.id).eq("status","Шинэ");
+          const {error:cancelError}=await window.aquaSupabase.from("orders").update({status:"Цуцалсан"}).eq("id",o.id).eq("user_id",user.id).in("status",["Шинэ","Төлбөр хүлээгдэж байна"]);
           if(cancelError){alert("Захиалга цуцлахад алдаа гарлаа: "+cancelError.message);cancel.disabled=false;cancel.textContent="Захиалга цуцлах";return}
           await showAccount(user);
         });
