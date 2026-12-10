@@ -44,6 +44,7 @@ async function loadProducts(){
     if(product.is_new===true&&product.created_at){
       const ageDays=(Date.now()-new Date(product.created_at).getTime())/86400000;
       if(Number.isFinite(ageDays)&&ageDays>=0&&ageDays<=7){
+        card.classList.add("is-new-product");
         const newBadge=document.createElement("span");newBadge.className="product-new-badge";newBadge.textContent="NEW";
         card.append(newBadge);
       }
