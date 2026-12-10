@@ -487,3 +487,14 @@ body.dark .product-social-stats,body.dark .product-review-item,body.dark .produc
 body.dark .product-review-item p,body.dark .product-review-message{color:#c5d3df!important}
 body.dark .product-review-form select,body.dark .product-review-form textarea{background:#101c28;border-color:#40576b;color:#e4edf5}
 body.dark .product-review-toggle{background:#203b50;border-color:#3d617a;color:#a9dcf7}
+
+
+/* Consistent Cyrillic font for product review button */
+.product-review-toggle {
+  font-family: Arial, "Segoe UI", sans-serif;
+  font-style: normal;
+  font-variant: normal;
+  letter-spacing: 0;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
