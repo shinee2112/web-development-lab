@@ -53,7 +53,7 @@ document.querySelectorAll("[data-auth-tab]").forEach(b=>b.addEventListener("clic
 accountButton.addEventListener("click",async()=>{
   if(!window.aquaSupabase){openAuth("login");authMessage.textContent="Supabase тохиргоо хийгдээгүй байна.";return}
   const {data:{session}}=await window.aquaSupabase.auth.getSession();
-  if(session){await showAccount(session.user);authModal.classList.add("open");authModal.setAttribute("aria-hidden","false")}else openAuth("login")
+  if(session){await showAccount(session.user);if(document.querySelector("#adminDashboard").hidden){authModal.classList.add("open");authModal.setAttribute("aria-hidden","false")}}else openAuth("login")
 });
 async function showAccount(user){
   authForm.hidden=true;document.querySelector("#accountPanel").hidden=false;
@@ -75,10 +75,17 @@ async function showAccount(user){
   if(error){orders.textContent="Захиалгыг уншихад алдаа гарлаа: "+error.message}
   else orders.innerHTML=data.length?data.map(o=>{const date=new Date(o.created_at).toLocaleDateString("mn-MN");const lines=(o.items||[]).map(i=>`${i.name} × ${i.quantity}`).join(", ");return `<article class="order-item"><b>${date} · ${o.status}</b><p>${lines}</p><strong>${fmt(o.total)}</strong></article>`}).join(""):"Захиалга одоогоор алга.";
 }
+async function setAdminOrderStatus(orderId,status){
+  const action=status==="Цуцалсан"?"цуцлах":"шинэчлэх";
+  if(status==="Цуцалсан"&&!window.confirm("#"+orderId+" захиалгыг цуцлах уу?"))return;
+  const {error}=await window.aquaSupabase.from("orders").update({status}).eq("id",orderId);
+  if(error){window.alert("Захиалгын төлөв өөрчлөхөд алдаа гарлаа: "+error.message);return}
+  await loadAdminOrders();
+}
 async function loadAdminOrders(){
   const countEl=document.querySelector("#adminOrderCount"),list=document.querySelector("#adminOrders");
   countEl.textContent="…";list.textContent="Бүх захиалгыг ачаалж байна...";
-  const {data:allOrders,error}=await window.aquaSupabase.from("orders").select("id,created_at,customer_name,phone,items,total,status").order("created_at",{ascending:false});
+  const {data:allOrders,error}=await window.aquaSupabase.from("orders").select("id,created_at,customer_name,phone,delivery_lat,delivery_lng,items,total,status").order("created_at",{ascending:false});
   if(error){countEl.textContent="—";list.textContent="Захиалга уншихад алдаа гарлаа: "+error.message;return}
   countEl.textContent=String(allOrders.length);list.replaceChildren();
   if(!allOrders.length){list.textContent="Одоогоор захиалга байхгүй.";return}
@@ -89,11 +96,23 @@ async function loadAdminOrders(){
     const status=document.createElement("span");status.textContent=order.status||"Шинэ";
     heading.append(id,status);card.append(heading);
     const customer=document.createElement("p");customer.textContent=(order.customer_name||"Нэргүй")+" · "+(order.phone||"Утасгүй");card.append(customer);
+    const address=document.createElement("div");address.className="admin-order-address";
+    if(order.delivery_lat!=null&&order.delivery_lng!=null){
+      const coords=document.createElement("p");coords.textContent="Хүргэлтийн байршил: "+Number(order.delivery_lat).toFixed(6)+", "+Number(order.delivery_lng).toFixed(6);address.append(coords);
+      const mapLink=document.createElement("a");mapLink.href="https://www.google.com/maps?q="+encodeURIComponent(order.delivery_lat+","+order.delivery_lng);mapLink.target="_blank";mapLink.rel="noopener noreferrer";mapLink.textContent="Газрын зураг дээр харах ↗";address.append(mapLink);
+    }else{address.textContent="Хүргэлтийн байршил сонгоогүй."; }
+    card.append(address);
     const items=document.createElement("p");items.textContent=(order.items||[]).map(item=>(item.name||"Бүтээгдэхүүн")+" × "+item.quantity).join(", ");card.append(items);
     const footer=document.createElement("div");footer.className="admin-order-footer";
     const total=document.createElement("strong");total.textContent=fmt(Number(order.total)||0);
     const date=document.createElement("time");date.textContent=new Date(order.created_at).toLocaleString("mn-MN");
-    footer.append(total,date);card.append(footer);list.append(card);
+    footer.append(total,date);card.append(footer);
+    if(order.status!=="Цуцалсан"){
+      const cancel=document.createElement("button");cancel.type="button";cancel.className="admin-cancel-order";cancel.textContent="Захиалга цуцлах";cancel.addEventListener("click",()=>setAdminOrderStatus(order.id,"Цуцалсан"));card.append(cancel);
+    }else{
+      const canceled=document.createElement("p");canceled.className="admin-canceled-label";canceled.textContent="Энэ захиалга цуцлагдсан.";card.append(canceled);
+    }
+    list.append(card);
   });
 }
 document.querySelector("#adminRefresh").addEventListener("click",loadAdminOrders);
