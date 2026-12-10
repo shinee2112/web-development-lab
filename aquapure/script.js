@@ -57,3 +57,32 @@ if(deliveryMapElement && window.L){
   });
   document.querySelectorAll("a[href=\"#contact\"],#checkout").forEach(control=>control.addEventListener("click",()=>setTimeout(()=>deliveryMap.invalidateSize(),350)));
 }
+
+ 
+// Local FAQ chatbot: no API key, backend, or external AI service required.
+const aiPanel=document.querySelector("#aiChatPanel");
+const aiMessages=document.querySelector("#aiChatMessages");
+const aiInput=document.querySelector("#aiChatInput");
+function openAiChat(){aiPanel.classList.add("open");aiPanel.setAttribute("aria-hidden","false");setTimeout(()=>aiInput.focus(),100)}
+function closeAiChat(){aiPanel.classList.remove("open");aiPanel.setAttribute("aria-hidden","true")}
+document.querySelector("#aiChatLauncher").addEventListener("click",openAiChat);
+document.querySelector("#openAiChat").addEventListener("click",openAiChat);
+document.querySelector("#closeAiChat").addEventListener("click",closeAiChat);
+function addAiMessage(text,type){const el=document.createElement("div");el.className="ai-message "+type;el.textContent=text;aiMessages.appendChild(el);aiMessages.scrollTop=aiMessages.scrollHeight}
+function answerAquaQuestion(question){
+ const q=question.toLowerCase();
+ if(/үнэ|хямд|төсөв|мөнгө|390/.test(q)) return "Манай одоогийн бүтээгдэхүүнүүдээс AquaPure Mini хамгийн боломжийн үнэтэй бөгөөд ₮390,000. AquaPure RO-5 нь ₮890,000, AquaPure Office нь ₮1,250,000. Үнэ өөрчлөгдөж болох тул захиалахаас өмнө 85122828 дугаараар лавлаарай.";
+ if(/оффис|ажил|байгууллага/.test(q)) return "Оффист халуун, хүйтэн ус түгээх зориулалттай AquaPure Office (₮1,250,000)-ийг санал болгож байна. Оффисын хүний тоо болон өдөрт хэрэглэх усны хэмжээг хэлбэл илүү тохирох сонголтыг зөвлөе.";
+ if(/гэр|айл|өрх|гал тогоо/.test(q)) return "Гэр ахуйн хэрэглээнд AquaPure RO-5 (₮890,000) нь 5 шатлалт урвуу осмос системтэй сонголт. Хэрэв жижиг оврын төхөөрөмж хүсвэл AquaPure Mini (₮390,000)-г үзээрэй.";
+ if(/шүүлтүүр|осмос|солих|үйлчилгээ|суурилуул/.test(q)) return "AquaPure RO-5 нь 5 шатлалт урвуу осмос систем гэж танилцуулагдсан. Шүүлтүүр солих давтамж, суурилуулалтын үнэ нь усны чанар болон ашиглалтаас хамаарч болох тул 85122828 дугаараар тодруулаарай.";
+ if(/захиал|хүргэлт|байршил/.test(q)) return "Захиалга өгөхдөө холбоо барих формыг бөглөж, газрын зураг дээр хүргэлтийн байршлаа сонгоорой. Одоогоор сайт хүсэлтийг demo байдлаар харуулдаг; бодит захиалгын илгээлт холбогдоогүй байна.";
+ if(/mini|жижиг|аялал|зөөврийн/.test(q)) return "Овор багатай сонголт хайж байвал AquaPure Mini (₮390,000)-г санал болгож байна. Төхөөрөмжийн яг хэмжээ болон техникийн үзүүлэлтийг 85122828 дугаараар лавлана уу.";
+ return "Таны асуултыг ойлгоход жаахан дутуу байна. Та гэрт хэрэглэх үү, оффист хэрэглэх үү? Мөн ойролцоогоор төсвөө хэлбэл манай бүтээгдэхүүнүүдээс санал болгоё. Шууд зөвлөгөө авах утас: 85122828.";
+}
+function sendAiQuestion(value){
+ const question=value.trim();if(!question)return;
+ addAiMessage(question,"user");
+ setTimeout(()=>addAiMessage(answerAquaQuestion(question),"bot"),180);
+}
+document.querySelector("#aiChatForm").addEventListener("submit",event=>{event.preventDefault();sendAiQuestion(aiInput.value);aiInput.value=""});
+document.querySelectorAll(".ai-quick-questions button").forEach(button=>button.addEventListener("click",()=>sendAiQuestion(button.dataset.question)));
