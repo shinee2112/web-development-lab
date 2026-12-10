@@ -243,10 +243,10 @@ async function showAccount(user){
         const message=document.querySelector("#filterReminderText");
         const bar=document.querySelector("#filterProgressBar");
         if(daysLeft>0){
-          message.textContent="Шүүлтүүрээ солих хугацаа хүртэл "+remaining+" хоног үлдлээ.";
+          message.textContent="Шүүлтүүрээ солих хугацаа хүртэл "+remaining+" хоног үлдлээ. Манайхаар шүүлтүүрээ солиулбал 10%-ийн хөнгөлөлт эдэлнэ.";
           daysText.textContent=remaining+" хоног";
         }else{
-          message.textContent="Шүүлтүүр солих хугацаа болсон байна. Шинэ шүүлтүүр захиалаарай.";
+          message.textContent="Шүүлтүүр солих хугацаа болсон байна. Манайхаар солиулбал 10%-ийн хөнгөлөлт эдэлнэ.";
           daysText.textContent="Хугацаа болсон";
         }
         if(bar)bar.style.width=((cycleDays-remaining)/cycleDays*100)+"%";
