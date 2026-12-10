@@ -23,3 +23,36 @@ themeToggle.addEventListener("click",()=>{
   applyTheme(next);
   try{localStorage.setItem("aquapure-theme",next)}catch(e){}
 });
+
+ 
+// Delivery location picker (Leaflet + OpenStreetMap; no Google Maps API key)
+const deliveryMapElement=document.querySelector("#deliveryMap");
+if(deliveryMapElement && window.L){
+  const deliveryMap=L.map(deliveryMapElement).setView([47.9184,106.9177],12);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"}).addTo(deliveryMap);
+  let deliveryMarker=null;
+  const latInput=document.querySelector("#deliveryLat");
+  const lngInput=document.querySelector("#deliveryLng");
+  const locationStatus=document.querySelector("#locationStatus");
+  deliveryMap.on("click",event=>{
+    const {lat,lng}=event.latlng;
+    if(deliveryMarker){deliveryMarker.setLatLng(event.latlng)}else{deliveryMarker=L.marker(event.latlng).addTo(deliveryMap)}
+    latInput.value=lat.toFixed(6);
+    lngInput.value=lng.toFixed(6);
+    locationStatus.textContent="Сонгосон байршил: "+lat.toFixed(6)+", "+lng.toFixed(6);
+  });
+  // The contact form is a front-end demo; require a map pin before showing success.
+  document.querySelector("#contactForm").addEventListener("submit",event=>{
+    if(!latInput.value || !lngInput.value){
+      event.preventDefault();
+      locationStatus.textContent="Хүргэлтийн байршлаа газрын зураг дээр дарж сонгоно уу.";
+      deliveryMapElement.scrollIntoView({behavior:"smooth",block:"center"});
+    }
+  },true);
+  document.querySelector("#contactForm").addEventListener("reset",()=>{
+    if(deliveryMarker){deliveryMap.removeLayer(deliveryMarker);deliveryMarker=null}
+    latInput.value="";lngInput.value="";
+    locationStatus.textContent="Байршил сонгоогүй байна.";
+  });
+  document.querySelectorAll("a[href=\"#contact\"],#checkout").forEach(control=>control.addEventListener("click",()=>setTimeout(()=>deliveryMap.invalidateSize(),350)));
+}
