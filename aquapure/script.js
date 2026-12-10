@@ -10,8 +10,12 @@ document.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{document.
 // Products managed from the admin dashboard
 async function loadProducts(){
   if(!window.aquaSupabase)return;
-  const {data,error}=await window.aquaSupabase.from("products").select("id,name,description,price,category,image_url,stock,created_at,is_new,discount_percent").order("created_at",{ascending:false});
+  const {data,error}=await window.aquaSupabase.from("products").select("id,name,description,price,category,image_url,stock,created_at,is_new,discount_percent,sales_count").order("created_at",{ascending:false});
   if(error){console.error("Products load error:",error.message);return}
+  const {data:reviewRows,error:reviewError}=await window.aquaSupabase.from("product_reviews").select("id,product_id,user_id,rating,comment,created_at").order("created_at",{ascending:false});
+  if(reviewError)console.warn("Product reviews load error:",reviewError.message);
+  const reviewsByProduct={};
+  (reviewRows||[]).forEach(review=>{(reviewsByProduct[review.product_id]??=[]).push(review)});
   const hero=document.querySelector("#heroProductVisual");
   if(hero&&data&&data.length){
     const latest=data[0];
@@ -71,6 +75,23 @@ async function loadProducts(){
     const price=document.createElement("strong");price.textContent=fmt(discount>0?salePrice:originalPrice);
     let oldPrice=null;
     if(discount>0){card.classList.add("sale-product-card");oldPrice=document.createElement("del");oldPrice.textContent=fmt(originalPrice);const badge=document.createElement("span");badge.className="sale-discount-badge";badge.textContent="-"+discount+"%";card.append(badge);price.classList.add("sale-price");}
+    const stats=document.createElement("div");stats.className="product-social-stats";
+    const reviews=reviewsByProduct[product.id]||[];
+    const average=reviews.length?reviews.reduce((sum,item)=>sum+Number(item.rating||0),0)/reviews.length:0;
+    const ratingLine=document.createElement("p");ratingLine.className="product-rating-summary";ratingLine.textContent=reviews.length?"★ "+average.toFixed(1)+" · "+reviews.length+" үнэлгээ":"☆ Одоогоор үнэлгээгүй";
+    const salesLine=document.createElement("p");salesLine.className="product-sales-count";salesLine.textContent="Борлуулсан: "+(Number(product.sales_count)||0)+" ширхэг";
+    stats.append(ratingLine,salesLine);
+    const reviewList=document.createElement("div");reviewList.className="product-review-list";
+    reviews.slice(0,3).forEach(review=>{const item=document.createElement("div");item.className="product-review-item";const head=document.createElement("strong");head.textContent="★".repeat(Number(review.rating)||0)+"☆".repeat(5-(Number(review.rating)||0))+" · Хэрэглэгч";const body=document.createElement("p");body.textContent=review.comment||"Үнэлгээ үлдээсэн.";const date=document.createElement("small");date.textContent=new Date(review.created_at).toLocaleDateString("mn-MN");item.append(head,body,date);reviewList.append(item)});
+    const reviewToggle=document.createElement("button");reviewToggle.type="button";reviewToggle.className="product-review-toggle";reviewToggle.textContent="Үнэлгээ өгөх";
+    const reviewForm=document.createElement("form");reviewForm.className="product-review-form";reviewForm.hidden=true;
+    const ratingSelect=document.createElement("select");ratingSelect.name="rating";ratingSelect.setAttribute("aria-label","Үнэлгээ");[5,4,3,2,1].forEach(value=>{const option=document.createElement("option");option.value=String(value);option.textContent="★".repeat(value)+" ("+value+"/5)";ratingSelect.append(option)});
+    const commentInput=document.createElement("textarea");commentInput.name="comment";commentInput.maxLength=500;commentInput.rows=2;commentInput.placeholder="Сэтгэгдлээ бичнэ үү (заавал биш)";
+    const reviewSubmit=document.createElement("button");reviewSubmit.type="submit";reviewSubmit.textContent="Үнэлгээ илгээх";
+    const reviewMessage=document.createElement("small");reviewMessage.className="product-review-message";
+    reviewForm.append(ratingSelect,commentInput,reviewSubmit,reviewMessage);
+    reviewToggle.addEventListener("click",async()=>{const {data:{session}}=await window.aquaSupabase.auth.getSession();if(!session){openAuth("login");return}reviewForm.hidden=!reviewForm.hidden});
+    reviewForm.addEventListener("submit",async event=>{event.preventDefault();const {data:{session}}=await window.aquaSupabase.auth.getSession();if(!session){openAuth("login");return}reviewSubmit.disabled=true;reviewMessage.textContent="Илгээж байна...";const {error:saveError}=await window.aquaSupabase.from("product_reviews").upsert({product_id:product.id,user_id:session.user.id,rating:Number(ratingSelect.value),comment:commentInput.value.trim()},{onConflict:"product_id,user_id"});reviewSubmit.disabled=false;if(saveError){reviewMessage.textContent=saveError.message.includes("row-level security")?"Зөвхөн төлбөр баталгаажсан худалдан авагч үнэлгээ өгөх боломжтой.":"Үнэлгээ хадгалахад алдаа гарлаа: "+saveError.message;return}reviewMessage.textContent="Үнэлгээ амжилттай хадгалагдлаа!";await loadProducts()});
     const stock=document.createElement("p");stock.className="product-stock";
     if(product.stock===null||product.stock===undefined){stock.textContent="Үлдэгдэл: тодорхойгүй"}
     else if(Number(product.stock)===0){stock.textContent="Дууссан";stock.classList.add("out-of-stock")}
@@ -79,7 +100,7 @@ async function loadProducts(){
     const unavailable=product.stock!==null&&product.stock!==undefined&&Number(product.stock)<=0;
     add.textContent=unavailable?"Бараа дууссан":"Сагсанд нэмэх +";add.disabled=unavailable;
     add.addEventListener("click",()=>{cart[id]=(cart[id]||0)+1;draw();drawer.classList.add("open");overlay.classList.add("open")});
-    card.append(art,label,title,desc,price,stock,add);if(oldPrice)card.insertBefore(oldPrice,price);return card;
+    card.append(art,label,title,desc,price,stats,reviewList,reviewToggle,reviewForm,stock,add);if(oldPrice)card.insertBefore(oldPrice,price);return card;
   };
   (data||[]).forEach(product=>{
     const card=makeCard(product);
