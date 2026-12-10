@@ -16,7 +16,12 @@ async function loadProducts(){
   if(hero&&data&&data.length){
     const latest=data[0];
     const float=hero.querySelector("#heroProductFloat");
-    if(float)float.textContent=latest.name+" · "+fmt(Number(latest.price)||0);
+    if(float){
+      float.replaceChildren();
+      const tag=document.createElement("span");tag.className="hero-product-tag";tag.textContent="ШИНЭ БАРАА";
+      const details=document.createElement("span");details.className="hero-product-details";details.textContent=latest.name+" · "+fmt(Number(latest.price)||0);
+      float.append(tag,details);
+    }
     const oldImage=hero.querySelector(".hero-product-image");
     if(oldImage)oldImage.remove();
     if(latest.image_url){
