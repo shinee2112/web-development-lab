@@ -185,7 +185,7 @@ async function showAccount(user){
   }
   document.querySelector("#adminDashboard").hidden=true;
   const orders=document.querySelector("#myOrders");orders.textContent="Захиалгуудыг ачаалж байна...";
-  const {data,error}=await window.aquaSupabase.from("orders").select("id,created_at,items,total,status").eq("user_id",user.id).order("created_at",{ascending:false});
+  const {data,error}=await window.aquaSupabase.from("orders").select("id,created_at,items,total,status,customer_hidden").eq("user_id",user.id).eq("customer_hidden",false).order("created_at",{ascending:false});
   if(error){orders.textContent="Захиалгыг уншихад алдаа гарлаа: "+error.message}
   else if(!data.length){orders.textContent="Захиалга одоогоор алга."}
   else{
@@ -205,8 +205,21 @@ async function showAccount(user){
     }
     orders.replaceChildren();
     data.forEach(o=>{
-      const card=document.createElement("article");card.className="order-item";
-      const heading=document.createElement("b");heading.textContent="Захиалга #"+o.id+" · "+new Date(o.created_at).toLocaleString("mn-MN");card.append(heading);
+      const card=document.createElement("article");card.className="order-item customer-order-card";
+      const header=document.createElement("div");header.className="customer-order-card-head";
+      const heading=document.createElement("b");heading.textContent="Захиалга #"+o.id+" · "+new Date(o.created_at).toLocaleString("mn-MN");header.append(heading);
+      if(o.status==="Цуцалсан"){
+        const hide=document.createElement("button");hide.type="button";hide.className="customer-hide-order";hide.textContent="×";hide.title="Энэ захиалгыг жагсаалтаас арилгах";hide.setAttribute("aria-label","Цуцалсан захиалгыг жагсаалтаас арилгах");
+        hide.addEventListener("click",async()=>{
+          if(!window.confirm("Цуцалсан захиалгыг таны жагсаалтаас арилгах уу?"))return;
+          hide.disabled=true;
+          const {error:hideError}=await window.aquaSupabase.from("orders").update({customer_hidden:true}).eq("id",o.id).eq("user_id",user.id).eq("status","Цуцалсан");
+          if(hideError){alert("Жагсаалтаас арилгахад алдаа гарлаа: "+hideError.message);hide.disabled=false;return}
+          await showAccount(user);
+        });
+        header.append(hide);
+      }
+      card.append(header);
       const status=document.createElement("p");status.className="customer-order-status";status.textContent="Төлөв: "+(o.status||"Шинэ");card.append(status);
       const products=document.createElement("div");products.className="customer-order-products";
       (o.items||[]).forEach(item=>{
