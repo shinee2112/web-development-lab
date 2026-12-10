@@ -80,7 +80,7 @@ if(adminProductForm)adminProductForm.addEventListener("submit",async event=>{
   adminProductForm.reset();await loadProducts();await loadAdminProducts();
 });
 
-document.querySelector("#contactForm").onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;document.querySelector("#message").textContent="";if(!window.aquaSupabase){document.querySelector("#message").textContent="Бүртгэлийн систем тохируулагдаагүй байна. Админ Supabase тохиргоог хийнэ үү.";return}const {data:{session}}=await window.aquaSupabase.auth.getSession();if(!session){openAuth("login");document.querySelector("#message").textContent="Захиалга өгөхийн тулд эхлээд нэвтэрнэ үү.";return}const fd=new FormData(form);const orderItems=Object.entries(cart).map(([id,quantity])=>({id,name:catalog[id].name,unit_price:catalog[id].price,quantity}));if(!orderItems.length){document.querySelector("#message").textContent="Эхлээд сагсандаа бүтээгдэхүүн нэмнэ үү.";return}const total=orderItems.reduce((sum,item)=>sum+item.unit_price*item.quantity,0);const {error}=await window.aquaSupabase.from("orders").insert({user_id:session.user.id,customer_name:fd.get("name"),phone:fd.get("phone"),delivery_lat:fd.get("deliveryLat"),delivery_lng:fd.get("deliveryLng"),items:orderItems,total,status:"Шинэ"});if(error){document.querySelector("#message").textContent="Захиалга хадгалахад алдаа гарлаа: "+error.message;return}document.querySelector("#message").textContent="Таны захиалга амжилттай бүртгэгдлээ! Бид удахгүй холбогдоно.";Object.keys(cart).forEach(id=>delete cart[id]);draw();form.reset()};
+document.querySelector("#contactForm").onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;document.querySelector("#message").textContent="";if(!window.aquaSupabase){document.querySelector("#message").textContent="Бүртгэлийн систем тохируулагдаагүй байна. Админ Supabase тохиргоог хийнэ үү.";return}const {data:{session}}=await window.aquaSupabase.auth.getSession();if(!session){openAuth("login");document.querySelector("#message").textContent="Захиалга өгөхийн тулд эхлээд нэвтэрнэ үү.";return}const fd=new FormData(form);const orderItems=Object.entries(cart).map(([id,quantity])=>({id,name:catalog[id].name,unit_price:catalog[id].price,quantity}));if(!orderItems.length){document.querySelector("#message").textContent="Эхлээд сагсандаа бүтээгдэхүүн нэмнэ үү.";return}const total=orderItems.reduce((sum,item)=>sum+item.unit_price*item.quantity,0);const {data:createdOrder,error}=await window.aquaSupabase.from("orders").insert({user_id:session.user.id,customer_name:fd.get("name"),phone:fd.get("phone"),delivery_lat:fd.get("deliveryLat"),delivery_lng:fd.get("deliveryLng"),items:orderItems,total,status:"Төлбөр хүлээгдэж байна"}).select("id").single();if(error){document.querySelector("#message").textContent="Захиалга хадгалахад алдаа гарлаа: "+error.message;return}const message=document.querySelector("#message");message.innerHTML="";const success=document.createElement("strong");success.textContent="Таны захиалга бүртгэгдлээ!";const details=document.createElement("div");details.className="bank-payment-instructions";details.innerHTML="<h4>🏦 M банкны дансаар төлөх</h4><p>Данс эзэмшигч: <b>ENKH-ERDENE SHINEBAYR</b></p><p>Дансны дугаар: <b>290039008000909894</b></p>";const amount=document.createElement("p");amount.textContent="Төлөх дүн: "+fmt(total);const reference=document.createElement("p");reference.textContent="Гүйлгээний утга: AquaPure #"+createdOrder.id;const note=document.createElement("small");note.textContent="Шилжүүлэг хийсний дараа захиалгын төлбөрийг админ шалгаж баталгаажуулна. Төлбөр баталгаажаагүй үед захиалга цуцлах боломжтой.";const copy=document.createElement("button");copy.type="button";copy.textContent="Дансны дугаар хуулах";copy.addEventListener("click",()=>{navigator.clipboard?.writeText("290039008000909894").then(()=>{copy.textContent="Хуулагдлаа ✓"}).catch(()=>{copy.textContent="Данс: 290039008000909894"})});details.append(amount,reference,note,copy);message.append(success,details);Object.keys(cart).forEach(id=>delete cart[id]);draw();form.reset()};
 
 // Theme preference
 const themeToggle=document.querySelector("#themeToggle");
@@ -156,7 +156,7 @@ async function showAccount(user){
       const heading=document.createElement("b");heading.textContent=new Date(o.created_at).toLocaleDateString("mn-MN")+" · "+(o.status||"Шинэ");card.append(heading);
       const lines=document.createElement("p");lines.textContent=(o.items||[]).map(i=>i.name+" × "+i.quantity).join(", ");card.append(lines);
       const total=document.createElement("strong");total.textContent=fmt(o.total);card.append(total);
-      if(o.status==="Шинэ"){
+      if(o.status==="Шинэ"||o.status==="Төлбөр хүлээгдэж байна"){
         const cancel=document.createElement("button");cancel.type="button";cancel.className="customer-cancel-order";cancel.textContent="Захиалга цуцлах";
         cancel.addEventListener("click",async()=>{
           if(!window.confirm("Энэ захиалгыг цуцлахдаа итгэлтэй байна уу?"))return;
@@ -203,9 +203,12 @@ async function loadAdminOrders(){
     const total=document.createElement("strong");total.textContent=fmt(Number(order.total)||0);
     const date=document.createElement("time");date.textContent=new Date(order.created_at).toLocaleString("mn-MN");
     footer.append(total,date);card.append(footer);
-    if(order.status!=="Цуцалсан"){
+    if(order.status==="Төлбөр хүлээгдэж байна"){
+      const paid=document.createElement("button");paid.type="button";paid.className="admin-paid-order";paid.textContent="Төлбөр баталгаажуулах";paid.addEventListener("click",()=>setAdminOrderStatus(order.id,"Төлөгдсөн"));card.append(paid);
+    }
+    if(order.status!=="Цуцалсан"&&order.status!=="Төлөгдсөн"){
       const cancel=document.createElement("button");cancel.type="button";cancel.className="admin-cancel-order";cancel.textContent="Захиалга цуцлах";cancel.addEventListener("click",()=>setAdminOrderStatus(order.id,"Цуцалсан"));card.append(cancel);
-    }else{
+    }else if(order.status==="Цуцалсан"){
       const canceled=document.createElement("p");canceled.className="admin-canceled-label";canceled.textContent="Энэ захиалга цуцлагдсан.";card.append(canceled);
     }
     list.append(card);
