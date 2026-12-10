@@ -324,3 +324,6 @@ body.dark .admin-hide-cancelled:hover{background:#482b32;color:#ffd8dc}
 #heroProductFloat{max-width:75%;z-index:3;white-space:normal;text-align:center}
 body.dark #heroProductVisual.has-featured-product .hero-product-image{filter:drop-shadow(0 16px 18px rgba(0,0,0,.28))}
 @media(max-width:760px){#heroProductVisual.has-featured-product .hero-product-image{width:82%;height:82%}#heroProductFloat{max-width:85%;right:2%;bottom:14px}}
+
+/* Safety guard: only products explicitly flagged as new may show the badge */
+.products article:not(.is-new-product) .product-new-badge{display:none!important}
