@@ -13,6 +13,7 @@ async function loadProducts(){
   const {data,error}=await window.aquaSupabase.from("products").select("id,name,description,price,category,image_url").order("created_at",{ascending:false});
   if(error){console.error("Products load error:",error.message);return}
   const grid=document.querySelector(".products");
+  grid.querySelectorAll("article:not([data-dynamic-product])").forEach(card=>card.remove());
   grid.querySelectorAll("[data-dynamic-product]").forEach(card=>card.remove());
   (data||[]).forEach(product=>{
     const id="db_"+product.id;
