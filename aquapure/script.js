@@ -262,10 +262,15 @@ authForm.addEventListener("submit",async e=>{
   if(authMode==="reset"){authMessage.textContent="Нууц үг амжилттай шинэчлэгдлээ. Одоо шинэ нууц үгээрээ нэвтэрнэ үү.";authForm.reset();openAuth("login");authMessage.textContent="Нууц үг шинэчлэгдлээ. Шинэ нууц үгээрээ нэвтэрнэ үү.";return}
   if(result.data.user){authMessage.textContent="Амжилттай!";await showAccount(result.data.user);accountButton.textContent="Миний account"}
 });
-document.querySelector("#signOutButton").addEventListener("click",async()=>{
+async function signOutAccount(){
   if(window.aquaSupabase)await window.aquaSupabase.auth.signOut();
-  accountButton.textContent="Нэвтрэх";document.querySelector("#adminDashboard").hidden=true;authForm.reset();openAuth("login")
-});
+  accountButton.textContent="Нэвтрэх";
+  document.querySelector("#adminDashboard").hidden=true;
+  document.querySelector("#accountPanel").hidden=true;
+  authForm.reset();closeAuth();openAuth("login");
+}
+document.querySelector("#signOutButton").addEventListener("click",signOutAccount);
+document.querySelector("#adminSignOutButton").addEventListener("click",signOutAccount);
 if(window.aquaSupabase){
   loadProducts();
   window.aquaSupabase.auth.onAuthStateChange((_event,session)=>{
