@@ -68,3 +68,7 @@ body.dark .contact form{box-shadow:0 12px 35px rgba(0,0,0,.12)}
 .product-art img{display:block;width:100%;height:100%;object-fit:contain;border-radius:8px;mix-blend-mode:multiply}
 body.dark .product-art{background:#223444}
 body.dark .product-art img{mix-blend-mode:normal}
+
+
+/* Delivery location map */
+.delivery-location{margin:18px 0}.delivery-location>label{display:block;font-size:10px;letter-spacing:1px;color:#38566d;font-weight:800}.map-help{font-size:11px;color:#8293a1;margin:6px 0 10px!important}#deliveryMap{height:260px;width:100%;border:1px solid #d7e6ef;border-radius:9px;overflow:hidden;z-index:0}.location-status{font-size:11px!important;color:#087fbd!important;margin:8px 0!important;overflow-wrap:anywhere}body.dark .delivery-location>label{color:#c4d3df}body.dark #deliveryMap{border-color:#3a5062}@media(max-width:480px){#deliveryMap{height:230px}}
