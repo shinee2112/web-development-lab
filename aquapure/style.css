@@ -316,3 +316,11 @@ body.dark .customer-hide-order:hover{background:#482b32;color:#ffd8dc}
 .admin-hide-cancelled:disabled{opacity:.5;cursor:wait}
 body.dark .admin-hide-cancelled{background:#263746;color:#d8e2ec}
 body.dark .admin-hide-cancelled:hover{background:#482b32;color:#ffd8dc}
+
+
+/* Feature the newest admin-added product in the homepage hero */
+#heroProductVisual.has-featured-product .machine{display:none}
+#heroProductVisual.has-featured-product .hero-product-image{position:absolute;z-index:1;width:76%;height:84%;object-fit:contain;filter:drop-shadow(0 16px 18px rgba(23,62,89,.14))}
+#heroProductFloat{max-width:75%;z-index:3;white-space:normal;text-align:center}
+body.dark #heroProductVisual.has-featured-product .hero-product-image{filter:drop-shadow(0 16px 18px rgba(0,0,0,.28))}
+@media(max-width:760px){#heroProductVisual.has-featured-product .hero-product-image{width:82%;height:82%}#heroProductFloat{max-width:85%;right:2%;bottom:14px}}
