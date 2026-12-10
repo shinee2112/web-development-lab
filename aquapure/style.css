@@ -450,3 +450,17 @@ body.dark .filter-reminder{border-color:#35566b;background:linear-gradient(120de
 body.dark .filter-reminder-copy p{color:#b8cbd8}
 body.dark .filter-progress{background:#304657}
 @media(max-width:520px){.filter-reminder{gap:9px;padding:12px}.filter-reminder-icon{flex-basis:34px;height:34px;font-size:18px}.filter-days-left{font-size:11px}}
+
+
+/* Discounted products section */
+.sale-section{margin:0 0 34px;padding:22px;border:1px solid #f3d4c5;border-radius:18px;background:linear-gradient(135deg,#fff8f3,#fff)}
+.sale-section .heading{margin-bottom:18px}
+.sale-product-card{position:relative;border-color:#f2c7b6!important}
+.sale-discount-badge{position:absolute;top:12px;right:12px;z-index:3;padding:7px 10px;border-radius:8px;background:#dc3f32;color:#fff;font-size:12px;font-weight:900}
+.sale-product-card del{display:block;margin:5px 0;color:#8b98a3;font-size:13px}
+.sale-product-card .sale-price{display:block;color:#d83b2f;font-size:20px}
+.admin-product-row{flex-wrap:wrap}
+.sale-section[hidden]{display:none!important}
+body.dark .sale-section{background:#2b2630;border-color:#68443d}
+body.dark .sale-product-card{border-color:#68443d!important}
+@media(max-width:700px){.sale-section{padding:14px}.sale-section .products{grid-template-columns:repeat(2,minmax(0,1fr))}}
