@@ -220,9 +220,10 @@ async function showAccount(user){
         hide.addEventListener("click",async()=>{
           if(!window.confirm("Цуцалсан захиалгыг таны жагсаалтаас арилгах уу?"))return;
           hide.disabled=true;
-          const {error:hideError}=await window.aquaSupabase.from("orders").update({customer_hidden:true}).eq("id",o.id).eq("user_id",user.id).eq("status","Цуцалсан");
+          const {data:hiddenOrder,error:hideError}=await window.aquaSupabase.from("orders").update({customer_hidden:true}).eq("id",o.id).eq("user_id",user.id).eq("status","Цуцалсан").select("id").maybeSingle();
           if(hideError){alert("Жагсаалтаас арилгахад алдаа гарлаа: "+hideError.message);hide.disabled=false;return}
-          await showAccount(user);
+          if(!hiddenOrder){alert("Захиалгыг нуух эрх олдсонгүй. Дахин нэвтэрч оролдоно уу.");hide.disabled=false;return}
+          card.remove();
         });
         header.append(hide);
       }
