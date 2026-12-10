@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Lab 10 — JavaScript Functions, Arrays, Objects, Classes">
+<title>Lab 10 | Digital Album</title><link rel="stylesheet" href="style.css">
+<script src="js/utils.js" defer></script><script src="js/photoTools.js" defer></script>
+<script src="js/objectTools.js" defer></script><script src="js/album.js" defer></script>
+<script src="js/bugs.js" defer></script><script src="js/app.js" defer></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="../index.html">SHINEBAYAR<span>.</span></a><nav><a href="#album">Цомог</a><a href="#add">Зураг нэмэх</a><a href="#lab">JS дасгал</a></nav><span class="lab-tag">LAB 10 / 2026</span></header>
+<main>
+<section class="hero"><div><p class="eyebrow">FUNCTIONS · ARRAYS · OBJECTS · CLASS</p><h1>Moments<br><em>in frames.</em></h1><p>Дурсамж бүр өөрийн түүхтэй. Зургийн цомгийг JavaScript функц, массив, объект болон class ашиглан удирдана.</p><a class="cta" href="#album">Цомог үзэх <span>↘</span></a></div><div class="hero-stamp"><span>✳</span><b>MEMORY<br>ARCHIVE</b><small>EST. 2026 · MN</small></div></section>
+<section id="album" class="section">
+<div class="section-heading"><div><p class="eyebrow">01 / COLLECTION</p><h2>Зургийн цомог</h2></div><p id="albumCount">0 зураг</p></div>
+<div class="toolbar"><label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Нэр эсвэл газраар хайх..." aria-label="Зураг хайх"></label>
+<select id="placeFilter" aria-label="Газраар шүүх"><option value="all">Бүх газар</option></select>
+<select id="sortSelect" aria-label="Эрэмбэлэх"><option value="newest">Шинэ нь эхэндээ</option><option value="oldest">Хуучин нь эхэндээ</option><option value="likes">Like ихтэй</option><option value="name">Нэрээр A–Я</option></select></div>
+<div id="photoGrid" class="photo-grid" aria-live="polite"></div><p id="emptyState" class="empty" hidden>Хайлтанд тохирох зураг олдсонгүй.</p>
+</section>
+<section id="add" class="section add-section"><div class="section-heading"><div><p class="eyebrow">02 / NEW MEMORY</p><h2>Шинэ зураг нэмэх</h2></div><p>Цомогт бүртгэх</p></div>
+<form id="photoForm" class="photo-form" novalidate>
+<div class="field"><label for="photoTitle">Зургийн нэр</label><input id="photoTitle" name="title" placeholder="Жишээ: Нар жаргах үе" required><small id="titleError"></small></div>
+<div class="field"><label for="photoPlace">Авсан газар</label><input id="photoPlace" name="place" placeholder="Жишээ: Улаанбаатар" required><small id="placeError"></small></div>
+<div class="field"><label for="photoDate">Огноо</label><input id="photoDate" name="date" type="date" required><small id="dateError"></small></div>
+<button class="cta" type="submit">Цомогт нэмэх <span>＋</span></button><p id="formStatus" role="status"></p>
+</form></section>
+<section id="lab" class="section lab-section"><div class="section-heading"><div><p class="eyebrow">03 / JAVASCRIPT LAB</p><h2>Кодын туршилтууд</h2></div></div>
+<div class="concept-grid">
+<article><span>01</span><h3>Functions</h3><p>Arrow function, default parameter, rest parameter, closure, higher-order function.</p><code>clamp · average · makeCounter</code></article>
+<article><span>02</span><h3>Arrays</h3><p>map, filter, reduce, sort, flatMap зэрэг аргаар шинэ массив үүсгэнэ.</p><code>immutable array methods</code></article>
+<article><span>03</span><h3>Objects</h3><p>Spread, destructuring, rest ашиглан объектын өгөгдөл боловсруулна.</p><code>...spread · { title } · ...rest</code></article>
+<article><span>04</span><h3>Class</h3><p>Private field, getter, static method, inheritance болон super.</p><code>Album · FeaturedAlbum</code></article>
+</div>
+<div class="debug-panel"><div><p class="eyebrow">DEBUG / BUG HUNT</p><h3>Алдаа илрүүлэх туршилт</h3><p>3 функцийн алдааг тестээр илрүүлж, зөв хувилбартай харьцуулна.</p></div><button id="runBugTests" class="outline-btn" type="button">Тест ажиллуулах ↗</button><pre id="bugResults">Тест ажиллуулах товчийг дарна уу.</pre></div>
+<div class="extra-note"><b>Нэмэлт даалгавар</b><p>FeaturedAlbum class нь хамгийн олон like-тай 3 зургийг онцолно. groupByPlace() нь Object.groupBy()-г ашиглана. structuredClone() болон toSorted()-ийн дэмжлэгийг README-д тэмдэглэв.</p><div id="groupSummary" class="group-summary"></div></div>
+</section>
+</main>
+<footer><a class="brand" href="../index.html">SHINEBAYAR<span>.</span></a><p>© 2026 · Web Design Laboratory 10</p><a href="https://github.com/shinee2112/web-development-lab" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
+</body></html>
