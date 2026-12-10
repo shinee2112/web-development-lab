@@ -264,7 +264,7 @@ async function setAdminOrderStatus(orderId,status){
 async function loadAdminOrders(){
   const countEl=document.querySelector("#adminOrderCount"),list=document.querySelector("#adminOrders");
   countEl.textContent="…";list.textContent="Бүх захиалгыг ачаалж байна...";
-  const {data:allOrders,error}=await window.aquaSupabase.from("orders").select("id,created_at,customer_name,phone,delivery_lat,delivery_lng,items,total,status").order("created_at",{ascending:false});
+  const {data:allOrders,error}=await window.aquaSupabase.from("orders").select("id,created_at,customer_name,phone,delivery_lat,delivery_lng,items,total,status,admin_hidden").eq("admin_hidden",false).order("created_at",{ascending:false});
   if(error){countEl.textContent="—";list.textContent="Захиалга уншихад алдаа гарлаа: "+error.message;return}
   countEl.textContent=String(allOrders.length);list.replaceChildren();
   if(!allOrders.length){list.textContent="Одоогоор захиалга байхгүй.";return}
@@ -293,6 +293,17 @@ async function loadAdminOrders(){
       const cancel=document.createElement("button");cancel.type="button";cancel.className="admin-cancel-order";cancel.textContent="Захиалга цуцлах";cancel.addEventListener("click",()=>setAdminOrderStatus(order.id,"Цуцалсан"));card.append(cancel);
     }else if(order.status==="Цуцалсан"){
       const canceled=document.createElement("p");canceled.className="admin-canceled-label";canceled.textContent="Энэ захиалга цуцлагдсан.";card.append(canceled);
+      const hide=document.createElement("button");hide.type="button";hide.className="admin-hide-cancelled";hide.textContent="×";hide.title="Админы жагсаалтаас арилгах";hide.setAttribute("aria-label","Цуцалсан захиалгыг админы жагсаалтаас арилгах");
+      hide.addEventListener("click",async()=>{
+        if(!window.confirm("#"+order.id+" цуцлагдсан захиалгыг админы жагсаалтаас арилгах уу?"))return;
+        hide.disabled=true;
+        const {data:hidden,error:hideError}=await window.aquaSupabase.from("orders").update({admin_hidden:true}).eq("id",order.id).eq("status","Цуцалсан").select("id").maybeSingle();
+        if(hideError){alert("Захиалгыг арилгахад алдаа: "+hideError.message);hide.disabled=false;return}
+        if(!hidden){alert("Захиалгыг арилгаж чадсангүй. Дахин ачаална уу.");hide.disabled=false;return}
+        card.remove();
+        countEl.textContent=String(Math.max(0,Number(countEl.textContent)-1));
+      });
+      card.append(hide);
     }
     list.append(card);
   });
