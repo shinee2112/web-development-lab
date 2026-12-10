@@ -150,6 +150,18 @@ async function showAccount(user){
   if(error){orders.textContent="Захиалгыг уншихад алдаа гарлаа: "+error.message}
   else if(!data.length){orders.textContent="Захиалга одоогоор алга."}
   else{
+    const paidSection=document.querySelector("#paidOrdersSection"),paidList=document.querySelector("#paidOrdersList");
+    const paidOrders=data.filter(order=>order.status==="Төлөгдсөн");
+    paidSection.hidden=paidOrders.length===0;paidList.replaceChildren();
+    paidOrders.forEach(order=>{
+      const card=document.createElement("article");card.className="order-item paid-order-card";
+      const title=document.createElement("b");title.textContent="Захиалга #"+order.id;card.append(title);
+      const date=document.createElement("p");date.textContent=new Date(order.created_at).toLocaleString("mn-MN");card.append(date);
+      const products=document.createElement("p");products.textContent=(order.items||[]).map(item=>(item.name||"Бүтээгдэхүүн")+" × "+item.quantity).join(", ");card.append(products);
+      const total=document.createElement("strong");total.textContent="Төлсөн: "+fmt(order.total);card.append(total);
+      const status=document.createElement("p");status.className="customer-order-status";status.textContent="✓ Төлбөр баталгаажсан";card.append(status);
+      paidList.append(card);
+    });
     orders.replaceChildren();
     data.forEach(o=>{
       const card=document.createElement("article");card.className="order-item";
