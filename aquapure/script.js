@@ -6,6 +6,68 @@ document.querySelectorAll(".add").forEach(b=>b.onclick=()=>{cart[b.dataset.id]=(
 document.querySelector("#cartOpen").onclick=()=>{drawer.classList.add("open");overlay.classList.add("open")};function close(){drawer.classList.remove("open");overlay.classList.remove("open")}document.querySelector("#close").onclick=close;overlay.onclick=close;
 document.querySelector("#checkout").onclick=()=>{close();if(!window.aquaSupabase){openAuth("login");return}window.aquaSupabase.auth.getSession().then(({data})=>{if(!data.session){openAuth("login");return}document.querySelector("#contact").scrollIntoView({behavior:"smooth"});document.querySelector("#message").textContent="Захиалгаа баталгаажуулахын тулд мэдээллээ бөглөнө үү."})};
 document.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".products article").forEach(c=>c.hidden=b.dataset.filter!=="all"&&c.dataset.category!==b.dataset.filter)});
+
+// Products managed from the admin dashboard
+async function loadProducts(){
+  if(!window.aquaSupabase)return;
+  const {data,error}=await window.aquaSupabase.from("products").select("id,name,description,price,category,image_url").order("created_at",{ascending:false});
+  if(error){console.error("Products load error:",error.message);return}
+  const grid=document.querySelector(".products");
+  grid.querySelectorAll("[data-dynamic-product]").forEach(card=>card.remove());
+  (data||[]).forEach(product=>{
+    const id="db_"+product.id;
+    catalog[id]={name:product.name,price:Number(product.price)||0};
+    const card=document.createElement("article");card.dataset.dynamicProduct="true";card.dataset.category=product.category||"home";
+    const art=document.createElement("div");art.className="product-art";
+    if(product.image_url){const img=document.createElement("img");img.src=product.image_url;img.alt=product.name;img.loading="lazy";img.onerror=()=>{img.remove();art.textContent="💧"};art.append(img)}else{art.textContent="💧"}
+    const label=document.createElement("label");label.textContent=(product.category==="office"?"ОФФИС":product.category==="compact"?"ОВОР БАГАТАЙ":"ГЭР АХУЙ")+" · ШИНЭ БАРАА";
+    const title=document.createElement("h3");title.textContent=product.name;
+    const desc=document.createElement("p");desc.textContent=product.description||"";
+    const price=document.createElement("strong");price.textContent=fmt(Number(product.price)||0);
+    const add=document.createElement("button");add.className="add";add.dataset.id=id;add.textContent="Сагсанд нэмэх +";
+    add.addEventListener("click",()=>{cart[id]=(cart[id]||0)+1;draw();drawer.classList.add("open");overlay.classList.add("open")});
+    card.append(art,label,title,desc,price,add);grid.append(card);
+  });
+  const active=document.querySelector(".filters button.active")?.dataset.filter||"all";
+  grid.querySelectorAll("article").forEach(card=>card.hidden=active!=="all"&&card.dataset.category!==active);
+}
+async function loadAdminProducts(){
+  const list=document.querySelector("#adminProductList");if(!list||!window.aquaSupabase)return;
+  list.textContent="Бараануудыг ачаалж байна...";
+  const {data,error}=await window.aquaSupabase.from("products").select("id,name,price,category").order("created_at",{ascending:false});
+  if(error){list.textContent="Бараа уншихад алдаа: "+error.message;return}
+  list.replaceChildren();
+  if(!data.length){list.textContent="Одоогоор админаас нэмсэн бараа алга.";return}
+  data.forEach(product=>{
+    const row=document.createElement("div");row.className="admin-product-row";
+    const info=document.createElement("span");info.textContent=product.name+" · "+fmt(Number(product.price)||0);
+    const remove=document.createElement("button");remove.type="button";remove.textContent="Устгах";remove.addEventListener("click",async()=>{
+      if(!confirm(product.name+" барааг устгах уу?"))return;
+      const {error:deleteError}=await window.aquaSupabase.from("products").delete().eq("id",product.id);
+      if(deleteError){alert("Устгахад алдаа: "+deleteError.message);return}
+      await loadProducts();await loadAdminProducts();
+    });
+    row.append(info,remove);list.append(row);
+  });
+}
+const adminProductForm=document.querySelector("#adminProductForm");
+if(adminProductForm)adminProductForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const submit=adminProductForm.querySelector("button[type=submit]"),message=document.querySelector("#adminProductMessage");
+  if(!window.aquaSupabase){message.textContent="Supabase холболт олдсонгүй.";return}
+  const {data:{session}}=await window.aquaSupabase.auth.getSession();
+  if(!session){message.textContent="Эхлээд админ эрхээр нэвтэрнэ үү.";return}
+  const fd=new FormData(adminProductForm);
+  const payload={name:String(fd.get("name")).trim(),description:String(fd.get("description")).trim(),price:Number(fd.get("price")),category:String(fd.get("category")),image_url:String(fd.get("image_url")).trim()};
+  if(!payload.name||!Number.isFinite(payload.price)||payload.price<0){message.textContent="Барааны нэр болон зөв үнийг оруулна уу.";return}
+  submit.disabled=true;message.textContent="Бараа хадгалж байна...";
+  const {error}=await window.aquaSupabase.from("products").insert(payload);
+  submit.disabled=false;
+  if(error){message.textContent="Хадгалахад алдаа гарлаа: "+error.message;return}
+  message.textContent="Шинэ бараа амжилттай нэмэгдлээ!";
+  adminProductForm.reset();await loadProducts();await loadAdminProducts();
+});
+
 document.querySelector("#contactForm").onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;document.querySelector("#message").textContent="";if(!window.aquaSupabase){document.querySelector("#message").textContent="Бүртгэлийн систем тохируулагдаагүй байна. Админ Supabase тохиргоог хийнэ үү.";return}const {data:{session}}=await window.aquaSupabase.auth.getSession();if(!session){openAuth("login");document.querySelector("#message").textContent="Захиалга өгөхийн тулд эхлээд нэвтэрнэ үү.";return}const fd=new FormData(form);const orderItems=Object.entries(cart).map(([id,quantity])=>({id,name:catalog[id].name,unit_price:catalog[id].price,quantity}));if(!orderItems.length){document.querySelector("#message").textContent="Эхлээд сагсандаа бүтээгдэхүүн нэмнэ үү.";return}const total=orderItems.reduce((sum,item)=>sum+item.unit_price*item.quantity,0);const {error}=await window.aquaSupabase.from("orders").insert({user_id:session.user.id,customer_name:fd.get("name"),phone:fd.get("phone"),delivery_lat:fd.get("deliveryLat"),delivery_lng:fd.get("deliveryLng"),items:orderItems,total,status:"Шинэ"});if(error){document.querySelector("#message").textContent="Захиалга хадгалахад алдаа гарлаа: "+error.message;return}document.querySelector("#message").textContent="Таны захиалга амжилттай бүртгэгдлээ! Бид удахгүй холбогдоно.";Object.keys(cart).forEach(id=>delete cart[id]);draw();form.reset()};
 
 // Theme preference
@@ -67,6 +129,7 @@ async function showAccount(user){
     document.querySelector("#adminWelcome").textContent=(user.email||"Админ")+" · Нийт хэрэглэгчийн захиалгууд";
     document.querySelector("#adminDashboard").scrollIntoView({behavior:"smooth",block:"start"});
     await loadAdminOrders();
+    await loadAdminProducts();
     return;
   }
   document.querySelector("#adminDashboard").hidden=true;
@@ -148,6 +211,7 @@ document.querySelector("#signOutButton").addEventListener("click",async()=>{
   accountButton.textContent="Нэвтрэх";document.querySelector("#adminDashboard").hidden=true;authForm.reset();openAuth("login")
 });
 if(window.aquaSupabase){
+  loadProducts();
   window.aquaSupabase.auth.onAuthStateChange((_event,session)=>{
     accountButton.textContent=session?"Миний account":"Нэвтрэх";
     if(_event==="PASSWORD_RECOVERY"){openAuth("reset");authForm.elements.email.value=session?.user?.email||""}
