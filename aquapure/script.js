@@ -10,7 +10,7 @@ document.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{document.
 // Products managed from the admin dashboard
 async function loadProducts(){
   if(!window.aquaSupabase)return;
-  const {data,error}=await window.aquaSupabase.from("products").select("id,name,description,price,category,image_url,stock,created_at").order("created_at",{ascending:false});
+  const {data,error}=await window.aquaSupabase.from("products").select("id,name,description,price,category,image_url,stock,created_at,is_new").order("created_at",{ascending:false});
   if(error){console.error("Products load error:",error.message);return}
   const grid=document.querySelector(".products");
   grid.querySelectorAll("article:not([data-dynamic-product])").forEach(card=>card.remove());
@@ -22,7 +22,7 @@ async function loadProducts(){
     const art=document.createElement("div");art.className="product-art";
     if(product.image_url){const img=document.createElement("img");img.src=product.image_url;img.alt=product.name;img.loading="lazy";img.onerror=()=>{img.remove();art.textContent="💧"};art.append(img)}else{art.textContent="💧"}
     const label=document.createElement("label");label.textContent=product.category==="office"?"ОФФИС":product.category==="compact"?"ОВОР БАГАТАЙ":"ГЭР АХУЙ";
-    if(product.created_at){
+    if(product.is_new===true&&product.created_at){
       const ageDays=(Date.now()-new Date(product.created_at).getTime())/86400000;
       if(Number.isFinite(ageDays)&&ageDays>=0&&ageDays<=7){
         const newBadge=document.createElement("span");newBadge.className="product-new-badge";newBadge.textContent="NEW";
@@ -86,7 +86,7 @@ if(adminProductForm)adminProductForm.addEventListener("submit",async event=>{
   const fd=new FormData(adminProductForm);
   const imageFile=fd.get("product_image");
   const stockValue=String(fd.get("stock")??"").trim();
-  const payload={name:String(fd.get("name")).trim(),description:String(fd.get("description")).trim(),price:Number(fd.get("price")),category:String(fd.get("category")),image_url:"",stock:stockValue===""?null:Number(stockValue)};
+  const payload={name:String(fd.get("name")).trim(),description:String(fd.get("description")).trim(),price:Number(fd.get("price")),category:String(fd.get("category")),image_url:"",stock:stockValue===""?null:Number(stockValue),is_new:true};
   if(!payload.name||!Number.isFinite(payload.price)||payload.price<0|| (payload.stock!==null&&(!Number.isInteger(payload.stock)||payload.stock<0))){message.textContent="Барааны нэр, үнэ болон үлдэгдлийг зөв оруулна уу.";return}
   if(imageFile&&imageFile.size>5*1024*1024){message.textContent="Зургийн хэмжээ 5 MB-аас бага байх ёстой.";return}
   submit.disabled=true;
