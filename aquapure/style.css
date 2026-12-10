@@ -498,3 +498,13 @@ body.dark .product-review-toggle{background:#203b50;border-color:#3d617a;color:#
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
 }
+
+.admin-sale-editor{flex-wrap:wrap;padding:10px;border:1px solid #f2d7a2;border-radius:9px;background:#fffaf0}
+.admin-sale-label{width:100%;font-size:11px;font-weight:800;color:#9a5b08}
+.admin-sale-status{font-size:11px;font-weight:700;color:#8293a1}
+.admin-sale-status.active{color:#c05a13}
+.admin-stock-editor .admin-sale-action{background:#d97706;color:#fff;border:0}
+body.dark .admin-sale-editor{background:#382f24;border-color:#66502d}
+body.dark .admin-sale-label,body.dark .admin-sale-status.active{color:#ffd18a}
+body.dark .admin-sale-status{color:#b6c3ce}
+@media(max-width:600px){.admin-sale-editor{width:100%}.admin-sale-editor input{width:80px}}
