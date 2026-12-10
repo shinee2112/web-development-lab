@@ -69,7 +69,8 @@ async function loadProducts(){
     const title=document.createElement("h3");title.textContent=product.name;
     const desc=document.createElement("p");desc.textContent=product.description||"";
     const price=document.createElement("strong");price.textContent=fmt(discount>0?salePrice:originalPrice);
-    if(discount>0){card.classList.add("sale-product-card");const oldPrice=document.createElement("del");oldPrice.textContent=fmt(originalPrice);const badge=document.createElement("span");badge.className="sale-discount-badge";badge.textContent="-"+discount+"%";card.append(badge);price.classList.add("sale-price");card.append(oldPrice);}
+    let oldPrice=null;
+    if(discount>0){card.classList.add("sale-product-card");oldPrice=document.createElement("del");oldPrice.textContent=fmt(originalPrice);const badge=document.createElement("span");badge.className="sale-discount-badge";badge.textContent="-"+discount+"%";card.append(badge);price.classList.add("sale-price");}
     const stock=document.createElement("p");stock.className="product-stock";
     if(product.stock===null||product.stock===undefined){stock.textContent="Үлдэгдэл: тодорхойгүй"}
     else if(Number(product.stock)===0){stock.textContent="Дууссан";stock.classList.add("out-of-stock")}
@@ -78,7 +79,7 @@ async function loadProducts(){
     const unavailable=product.stock!==null&&product.stock!==undefined&&Number(product.stock)<=0;
     add.textContent=unavailable?"Бараа дууссан":"Сагсанд нэмэх +";add.disabled=unavailable;
     add.addEventListener("click",()=>{cart[id]=(cart[id]||0)+1;draw();drawer.classList.add("open");overlay.classList.add("open")});
-    card.append(art,label,title,desc,price,stock,add);return card;
+    card.append(art,label,title,desc,price,stock,add);if(oldPrice)card.insertBefore(oldPrice,price);return card;
   };
   (data||[]).forEach(product=>{
     const card=makeCard(product);
