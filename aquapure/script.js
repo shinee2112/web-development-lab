@@ -125,9 +125,29 @@ document.querySelector("#authClose").addEventListener("click",closeAuth);
 authModal.addEventListener("click",e=>{if(e.target===authModal)closeAuth()});
 document.querySelectorAll("[data-auth-tab]").forEach(b=>b.addEventListener("click",()=>openAuth(b.dataset.authTab)));
 accountButton.addEventListener("click",async()=>{
-  if(!window.aquaSupabase){openAuth("login");authMessage.textContent="Supabase тохиргоо хийгдээгүй байна.";return}
-  const {data:{session}}=await window.aquaSupabase.auth.getSession();
-  if(session){await showAccount(session.user);if(document.querySelector("#adminDashboard").hidden){authModal.classList.add("open");authModal.setAttribute("aria-hidden","false")}}else openAuth("login")
+  if(accountButton.dataset.busy==="true")return;
+  accountButton.dataset.busy="true";
+  accountButton.disabled=true;
+  try{
+    if(!window.aquaSupabase){openAuth("login");authMessage.textContent="Supabase тохиргоо хийгдээгүй байна.";return}
+    authModal.classList.add("open");
+    authModal.setAttribute("aria-hidden","false");
+    authForm.hidden=true;
+    document.querySelector("#accountPanel").hidden=false;
+    document.querySelector("#authTitle").textContent="Миний бүртгэл";
+    document.querySelector("#accountEmail").textContent="Ачаалж байна...";
+    document.querySelector("#myOrders").textContent="Захиалгуудыг ачаалж байна...";
+    const {data,error}=await window.aquaSupabase.auth.getSession();
+    if(error)throw error;
+    if(data.session){await showAccount(data.session.user)}
+    else{openAuth("login")}
+  }catch(error){
+    openAuth("login");
+    authMessage.textContent="Бүртгэлийн мэдээлэл авахад алдаа гарлаа: "+(error.message||"Тодорхойгүй алдаа");
+  }finally{
+    accountButton.disabled=false;
+    delete accountButton.dataset.busy;
+  }
 });
 async function showAccount(user){
   authForm.hidden=true;document.querySelector("#accountPanel").hidden=false;
