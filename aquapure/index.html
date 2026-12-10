@@ -12,6 +12,7 @@
     <form id="adminProductForm" class="admin-product-form">
       <label>Барааны нэр<input name="name" required maxlength="100" placeholder="Жишээ: AquaPure Premium"></label>
       <label>Үнэ (₮)<input name="price" type="number" min="0" step="1" required placeholder="1500000"></label>
+      <label>Эхний үлдэгдэл (ширхэг)<input name="stock" type="number" min="0" step="1" placeholder="Жишээ: 20"><small>Хоосон орхивол үлдэгдэл тодорхойгүй гэж харагдана.</small></label>
       <label>Ангилал<select name="category"><option value="home">Гэр ахуй</option><option value="office">Оффис</option><option value="compact">Овор багатай</option></select></label>
       <label>Бүтээгдэхүүний зураг<input name="product_image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small>PNG, JPG, WEBP эсвэл GIF · 5 MB хүртэл</small></label>
       <label class="admin-product-description">Тайлбар<textarea name="description" rows="3" maxlength="500" placeholder="Бүтээгдэхүүний тайлбар"></textarea></label>
