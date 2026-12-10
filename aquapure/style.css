@@ -203,3 +203,21 @@ body.dark .admin-stats{background:#203447;color:#dceaf5}
 body.dark .admin-order{border-color:#344b5e;color:#dceaf5}
 body.dark .admin-order-heading span{background:#173e56;color:#9edcff}
 body.dark .admin-order-footer{border-color:#344b5e}
+
+
+/* Full-width admin homepage dashboard */
+.admin-dashboard{max-width:1180px;margin:34px auto 42px;padding:28px;background:#f4faff;border:1px solid #dceaf3;border-radius:18px;box-shadow:0 12px 36px #0b395012}
+.admin-dashboard[hidden]{display:none!important}
+.admin-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}
+.admin-dashboard-head label{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#087fbd}
+.admin-dashboard-head h1{font-size:clamp(24px,4vw,34px);margin:7px 0;color:#15354e}
+.admin-dashboard-head p{margin:0;color:#567286;font-size:14px}
+#adminRefresh{border:0;border-radius:9px;padding:12px 18px;background:#087fbd;color:white;font-weight:800;cursor:pointer}
+.admin-dashboard .admin-stats{max-width:300px;margin-bottom:20px}
+.admin-dashboard .admin-orders{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.admin-dashboard .admin-order{background:white;padding:18px;border-radius:12px;box-shadow:0 4px 16px #0b39500a}
+body.dark .admin-dashboard{background:#172635;border-color:#344b5e}
+body.dark .admin-dashboard-head h1{color:#e4edf5}
+body.dark .admin-dashboard-head p{color:#a8bac8}
+body.dark .admin-dashboard .admin-order{background:#203447}
+@media(max-width:650px){.admin-dashboard{margin:18px 12px;padding:18px}.admin-dashboard-head{align-items:flex-start;flex-direction:column}.admin-dashboard .admin-orders{grid-template-columns:1fr}}
