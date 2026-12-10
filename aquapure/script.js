@@ -10,7 +10,7 @@ document.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{document.
 // Products managed from the admin dashboard
 async function loadProducts(){
   if(!window.aquaSupabase)return;
-  const {data,error}=await window.aquaSupabase.from("products").select("id,name,description,price,category,image_url,stock").order("created_at",{ascending:false});
+  const {data,error}=await window.aquaSupabase.from("products").select("id,name,description,price,category,image_url,stock,created_at").order("created_at",{ascending:false});
   if(error){console.error("Products load error:",error.message);return}
   const grid=document.querySelector(".products");
   grid.querySelectorAll("article:not([data-dynamic-product])").forEach(card=>card.remove());
@@ -21,7 +21,14 @@ async function loadProducts(){
     const card=document.createElement("article");card.dataset.dynamicProduct="true";card.dataset.category=product.category||"home";
     const art=document.createElement("div");art.className="product-art";
     if(product.image_url){const img=document.createElement("img");img.src=product.image_url;img.alt=product.name;img.loading="lazy";img.onerror=()=>{img.remove();art.textContent="💧"};art.append(img)}else{art.textContent="💧"}
-    const label=document.createElement("label");label.textContent=(product.category==="office"?"ОФФИС":product.category==="compact"?"ОВОР БАГАТАЙ":"ГЭР АХУЙ")+" · ШИНЭ БАРАА";
+    const label=document.createElement("label");label.textContent=product.category==="office"?"ОФФИС":product.category==="compact"?"ОВОР БАГАТАЙ":"ГЭР АХУЙ";
+    if(product.created_at){
+      const ageDays=(Date.now()-new Date(product.created_at).getTime())/86400000;
+      if(Number.isFinite(ageDays)&&ageDays>=0&&ageDays<=7){
+        const newBadge=document.createElement("span");newBadge.className="product-new-badge";newBadge.textContent="NEW";
+        card.append(newBadge);
+      }
+    }
     const title=document.createElement("h3");title.textContent=product.name;
     const desc=document.createElement("p");desc.textContent=product.description||"";
     const price=document.createElement("strong");price.textContent=fmt(Number(product.price)||0);
