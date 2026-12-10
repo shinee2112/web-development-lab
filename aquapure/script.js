@@ -208,7 +208,7 @@ async function showAccount(user){
       const card=document.createElement("article");card.className="order-item customer-order-card";
       const header=document.createElement("div");header.className="customer-order-card-head";
       const heading=document.createElement("b");heading.textContent="Захиалга #"+o.id+" · "+new Date(o.created_at).toLocaleString("mn-MN");header.append(heading);
-      if(o.status==="Цуцалсан"){
+      if(String(o.status||"").trim().replace(/\s+/g," ")==="Цуцалсан"){
         const hide=document.createElement("button");hide.type="button";hide.className="customer-hide-order";hide.textContent="×";hide.title="Энэ захиалгыг жагсаалтаас арилгах";hide.setAttribute("aria-label","Цуцалсан захиалгыг жагсаалтаас арилгах");
         hide.addEventListener("click",async()=>{
           if(!window.confirm("Цуцалсан захиалгыг таны жагсаалтаас арилгах уу?"))return;
