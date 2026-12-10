@@ -365,6 +365,7 @@ async function setAdminOrderStatus(orderId,status){
   const {error}=await window.aquaSupabase.from("orders").update({status}).eq("id",orderId);
   if(error){window.alert("Захиалгын төлөв өөрчлөхөд алдаа гарлаа: "+error.message);return}
   await loadAdminOrders();
+  await loadProducts();
 }
 async function loadAdminOrders(){
   const countEl=document.querySelector("#adminOrderCount"),list=document.querySelector("#adminOrders");
