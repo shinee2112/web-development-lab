@@ -45,6 +45,7 @@ if(deliveryMapElement && window.L){
   document.querySelector("#contactForm").addEventListener("submit",event=>{
     if(!latInput.value || !lngInput.value){
       event.preventDefault();
+      event.stopImmediatePropagation();
       locationStatus.textContent="Хүргэлтийн байршлаа газрын зураг дээр дарж сонгоно уу.";
       deliveryMapElement.scrollIntoView({behavior:"smooth",block:"center"});
     }
