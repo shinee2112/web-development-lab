@@ -154,3 +154,9 @@ body.dark .order-item{border-color:#344b5e;color:#dceaf5}
   letter-spacing: 0;
   font-weight: 700;
 }
+
+
+/* Respect HTML hidden state inside authentication modal */
+.auth-card [hidden] {
+  display: none !important;
+}
