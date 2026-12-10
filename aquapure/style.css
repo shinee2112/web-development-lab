@@ -257,3 +257,7 @@ body.dark .admin-product-form label{color:#dceaf5}
 body.dark .admin-product-form input,body.dark .admin-product-form select,body.dark .admin-product-form textarea{background:#101c28;border-color:#40576b;color:#e4edf5}
 body.dark .admin-product-row button{background:#492d35;border-color:#75404a;color:#ffc3c3}
 @media(max-width:600px){.admin-product-form{grid-template-columns:1fr}.admin-product-description{grid-column:auto}.admin-product-row{align-items:flex-start;flex-direction:column}}
+
+.admin-product-form input[type=file]{padding:9px;background:#f7fbfe}
+.admin-product-form small{display:block;margin-top:5px;color:#8195a4;font-size:11px;font-weight:400}
+body.dark .admin-product-form input[type=file]{background:#101c28}
