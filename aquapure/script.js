@@ -196,7 +196,8 @@ async function showAccount(user){
       });
       card.append(products);
       const total=document.createElement("strong");total.className="customer-order-total";total.textContent="Нийт төлсөн/төлөх дүн: "+fmt(o.total);card.append(total);
-      if(o.status==="Шинэ"||o.status==="Төлбөр хүлээгдэж байна"){
+      const normalizedStatus=String(o.status||"").trim().replace(/\\s+/g," ");
+      if(["Шинэ","Төлбөр хүлээгдэж байна"].includes(normalizedStatus)){
         const cancel=document.createElement("button");cancel.type="button";cancel.className="customer-cancel-order";cancel.textContent="Захиалга цуцлах";
         cancel.addEventListener("click",async()=>{
           if(!window.confirm("Энэ захиалгыг цуцлахдаа итгэлтэй байна уу?"))return;
