@@ -327,3 +327,8 @@ body.dark #heroProductVisual.has-featured-product .hero-product-image{filter:dro
 
 /* Safety guard: only products explicitly flagged as new may show the badge */
 .products article:not(.is-new-product) .product-new-badge{display:none!important}
+
+#heroProductFloat{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.hero-product-tag{display:inline-block;color:#0788c9;font-size:10px;font-weight:900;letter-spacing:1px}
+.hero-product-details{font-size:12px;font-weight:800;color:#173e59}
+body.dark .hero-product-details{color:#e4edf5}
