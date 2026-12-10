@@ -464,3 +464,26 @@ body.dark .filter-progress{background:#304657}
 body.dark .sale-section{background:#2b2630;border-color:#68443d}
 body.dark .sale-product-card{border-color:#68443d!important}
 @media(max-width:700px){.sale-section{padding:14px}.sale-section .products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Product sales and customer review details */
+.product-social-stats{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 8px;padding:9px 10px;border-radius:9px;background:#f1f8fc}
+.product-social-stats p{margin:0!important;font-size:12px!important;font-weight:800}
+.product-rating-summary{color:#b7791f!important}
+.product-sales-count{color:#087fbd!important}
+.product-review-list{display:grid;gap:7px;margin:9px 0}
+.product-review-item{padding:9px 10px;border-left:3px solid #c5e2f2;border-radius:6px;background:#f7fbfd}
+.product-review-item strong{display:block;color:#b7791f;font-size:11px}
+.product-review-item p{margin:4px 0!important;color:#52697a!important;font-size:12px!important;overflow-wrap:anywhere}
+.product-review-item small{color:#8b9aa6;font-size:10px}
+.product-review-toggle{width:100%;margin:5px 0;padding:9px;border:1px solid #b9d9ea;border-radius:8px;background:#f2f9fd;color:#087fbd;font-size:12px;font-weight:800;cursor:pointer}
+.product-review-form{display:grid;gap:8px;margin:6px 0 12px;padding:10px;border:1px solid #d7e8f2;border-radius:9px;background:#f8fcff}
+.product-review-form[hidden]{display:none!important}
+.product-review-form select,.product-review-form textarea{width:100%;padding:9px;border:1px solid #d5e3eb;border-radius:7px;background:#fff;color:#24445b;font:inherit;font-size:12px}
+.product-review-form button{padding:9px;border:0;border-radius:7px;background:#087fbd;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.product-review-form button:disabled{opacity:.6;cursor:wait}
+.product-review-message{color:#52697a;font-size:11px}
+body.dark .product-social-stats,body.dark .product-review-item,body.dark .product-review-form{background:#203447;border-color:#344b5e}
+body.dark .product-review-item p,body.dark .product-review-message{color:#c5d3df!important}
+body.dark .product-review-form select,body.dark .product-review-form textarea{background:#101c28;border-color:#40576b;color:#e4edf5}
+body.dark .product-review-toggle{background:#203b50;border-color:#3d617a;color:#a9dcf7}
