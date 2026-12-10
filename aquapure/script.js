@@ -303,7 +303,7 @@ async function loadAdminOrders(){
         card.remove();
         countEl.textContent=String(Math.max(0,Number(countEl.textContent)-1));
       });
-      card.append(hide);
+      heading.append(hide);
     }
     list.append(card);
   });
