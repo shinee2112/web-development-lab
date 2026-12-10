@@ -28,14 +28,77 @@ function answerAquaQuestion(question){const q=question.toLowerCase();if(/үнэ|
 function sendAiQuestion(value){const question=value.trim();if(!question)return;addAiMessage(question,"user");setTimeout(()=>addAiMessage(answerAquaQuestion(question),"bot"),180)}
 document.querySelector("#aiChatForm").addEventListener("submit",event=>{event.preventDefault();sendAiQuestion(aiInput.value);aiInput.value=""});document.querySelectorAll(".ai-quick-questions button").forEach(button=>button.addEventListener("click",()=>sendAiQuestion(button.dataset.question)));
 
-// Customer accounts and order history
-const authModal=document.querySelector("#authModal"),authForm=document.querySelector("#authForm"),authMessage=document.querySelector("#authMessage"),accountButton=document.querySelector("#accountButton");
+// Customer accounts, password recovery and order history
+const authModal=document.querySelector("#authModal"),authForm=document.querySelector("#authForm"),authMessage=document.querySelector("#authMessage"),accountButton=document.querySelector("#accountButton"),forgotPassword=document.querySelector("#forgotPassword");
 let authMode="login";
-function openAuth(mode="login"){authMode=mode;authModal.classList.add("open");authModal.setAttribute("aria-hidden","false");document.querySelector("#accountPanel").hidden=true;authForm.hidden=false;document.querySelectorAll("[data-auth-tab]").forEach(b=>b.classList.toggle("active",b.dataset.authTab===mode));document.querySelector("#authTitle").textContent=mode==="login"?"Тавтай морил":"Шинэ бүртгэл үүсгэх";document.querySelector("#authSubmit").textContent=mode==="login"?"Нэвтрэх":"Бүртгүүлэх";document.querySelector("#authNameWrap").hidden=mode==="login";authForm.elements.name.required=mode==="signup";authForm.elements.password.autocomplete=mode==="login"?"current-password":"new-password";authMessage.textContent=""}
+function openAuth(mode="login"){
+  authMode=mode;authModal.classList.add("open");authModal.setAttribute("aria-hidden","false");
+  document.querySelector("#accountPanel").hidden=true;authForm.hidden=false;
+  document.querySelectorAll("[data-auth-tab]").forEach(b=>b.hidden=mode==="reset");
+  document.querySelectorAll("[data-auth-tab]").forEach(b=>b.classList.toggle("active",b.dataset.authTab===mode));
+  document.querySelector("#authTitle").textContent=mode==="login"?"Тавтай морил":mode==="signup"?"Шинэ бүртгэл үүсгэх":"Шинэ нууц үг тохируулах";
+  document.querySelector("#authSubmit").textContent=mode==="login"?"Нэвтрэх":mode==="signup"?"Бүртгүүлэх":"Нууц үг хадгалах";
+  document.querySelector("#authNameWrap").hidden=mode!=="signup";
+  authForm.elements.name.required=mode==="signup";
+  authForm.elements.email.required=mode!=="reset";
+  authForm.elements.email.readOnly=mode==="reset";
+  authForm.elements.password.autocomplete=mode==="login"?"current-password":"new-password";
+  forgotPassword.hidden=mode!=="login";
+  authMessage.textContent="";
+}
 function closeAuth(){authModal.classList.remove("open");authModal.setAttribute("aria-hidden","true")}
-document.querySelector("#authClose").addEventListener("click",closeAuth);authModal.addEventListener("click",e=>{if(e.target===authModal)closeAuth()});document.querySelectorAll("[data-auth-tab]").forEach(b=>b.addEventListener("click",()=>openAuth(b.dataset.authTab)));
-accountButton.addEventListener("click",async()=>{if(!window.aquaSupabase){openAuth("login");authMessage.textContent="Supabase тохиргоо хийгдээгүй байна.";return}const {data:{session}}=await window.aquaSupabase.auth.getSession();if(session){await showAccount(session.user);authModal.classList.add("open");authModal.setAttribute("aria-hidden","false")}else openAuth("login")});
-async function showAccount(user){authForm.hidden=true;document.querySelector("#accountPanel").hidden=false;document.querySelector("#accountEmail").textContent=user.email||"";document.querySelector("#authTitle").textContent="Миний бүртгэл";accountButton.textContent="Миний account";const orders=document.querySelector("#myOrders");orders.textContent="Захиалгуудыг ачаалж байна...";const {data,error}=await window.aquaSupabase.from("orders").select("id,created_at,items,total,status").eq("user_id",user.id).order("created_at",{ascending:false});if(error){orders.textContent="Захиалгыг уншихад алдаа гарлаа.";return}orders.innerHTML=data.length?data.map(o=>{const date=new Date(o.created_at).toLocaleDateString("mn-MN");const lines=(o.items||[]).map(i=>`${i.name} × ${i.quantity}`).join(", ");return `<article class="order-item"><b>${date} · ${o.status}</b><p>${lines}</p><strong>${fmt(o.total)}</strong></article>`}).join(""):"Захиалга одоогоор алга."}
-authForm.addEventListener("submit",async e=>{e.preventDefault();if(!window.aquaSupabase){authMessage.textContent="Supabase project URL болон publishable key-г тохируулах шаардлагатай.";return}const fd=new FormData(authForm),email=String(fd.get("email")).trim(),password=String(fd.get("password"));authMessage.textContent="Түр хүлээнэ үү...";let result;if(authMode==="signup"){const redirectTo=window.location.origin+window.location.pathname;result=await window.aquaSupabase.auth.signUp({email,password,options:{data:{full_name:String(fd.get("name")).trim()},emailRedirectTo:redirectTo}})}else{result=await window.aquaSupabase.auth.signInWithPassword({email,password})}if(result.error){authMessage.textContent=result.error.message;return}if(authMode==="signup"&&!result.data.session){authMessage.textContent="Бүртгэл үүслээ. Имэйлээр ирсэн баталгаажуулах холбоосыг дарна уу.";return}if(result.data.user){authMessage.textContent="Амжилттай!";await showAccount(result.data.user);accountButton.textContent="Миний account"}});
-document.querySelector("#signOutButton").addEventListener("click",async()=>{if(window.aquaSupabase)await window.aquaSupabase.auth.signOut();accountButton.textContent="Нэвтрэх";authForm.reset();openAuth("login")});
-if(window.aquaSupabase){window.aquaSupabase.auth.onAuthStateChange((_event,session)=>{accountButton.textContent=session?"Миний account":"Нэвтрэх"})}
+document.querySelector("#authClose").addEventListener("click",closeAuth);
+authModal.addEventListener("click",e=>{if(e.target===authModal)closeAuth()});
+document.querySelectorAll("[data-auth-tab]").forEach(b=>b.addEventListener("click",()=>openAuth(b.dataset.authTab)));
+accountButton.addEventListener("click",async()=>{
+  if(!window.aquaSupabase){openAuth("login");authMessage.textContent="Supabase тохиргоо хийгдээгүй байна.";return}
+  const {data:{session}}=await window.aquaSupabase.auth.getSession();
+  if(session){await showAccount(session.user);authModal.classList.add("open");authModal.setAttribute("aria-hidden","false")}else openAuth("login")
+});
+async function showAccount(user){
+  authForm.hidden=true;document.querySelector("#accountPanel").hidden=false;
+  document.querySelector("#accountEmail").textContent=user.email||"";
+  document.querySelector("#authTitle").textContent="Миний бүртгэл";
+  accountButton.textContent="Миний account";
+  const orders=document.querySelector("#myOrders");orders.textContent="Захиалгуудыг ачаалж байна...";
+  const {data,error}=await window.aquaSupabase.from("orders").select("id,created_at,items,total,status").eq("user_id",user.id).order("created_at",{ascending:false});
+  if(error){orders.textContent="Захиалгыг уншихад алдаа гарлаа.";return}
+  orders.innerHTML=data.length?data.map(o=>{const date=new Date(o.created_at).toLocaleDateString("mn-MN");const lines=(o.items||[]).map(i=>`${i.name} × ${i.quantity}`).join(", ");return `<article class="order-item"><b>${date} · ${o.status}</b><p>${lines}</p><strong>${fmt(o.total)}</strong></article>`}).join(""):"Захиалга одоогоор алга."
+}
+forgotPassword.addEventListener("click",async()=>{
+  if(!window.aquaSupabase){authMessage.textContent="Supabase тохиргоо хийгдээгүй байна.";return}
+  const email=authForm.elements.email.value.trim();
+  if(!email){authMessage.textContent="Эхлээд имэйл хаягаа оруулна уу.";authForm.elements.email.focus();return}
+  authMessage.textContent="Сэргээх холбоос илгээж байна...";
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await window.aquaSupabase.auth.resetPasswordForEmail(email,{redirectTo});
+  authMessage.textContent=error?("Алдаа: "+error.message):"Нууц үг сэргээх холбоосыг имэйл рүү илгээлээ. Inbox болон Spam хавтсаа шалгана уу.";
+});
+authForm.addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!window.aquaSupabase){authMessage.textContent="Supabase тохиргоо хийгдээгүй байна.";return}
+  const fd=new FormData(authForm),email=String(fd.get("email")).trim(),password=String(fd.get("password"));
+  authMessage.textContent="Түр хүлээнэ үү...";
+  let result;
+  if(authMode==="signup"){
+    result=await window.aquaSupabase.auth.signUp({email,password,options:{data:{full_name:String(fd.get("name")).trim()},emailRedirectTo:window.location.origin+window.location.pathname}});
+  }else if(authMode==="reset"){
+    result=await window.aquaSupabase.auth.updateUser({password});
+  }else{
+    result=await window.aquaSupabase.auth.signInWithPassword({email,password});
+  }
+  if(result.error){authMessage.textContent=result.error.message;return}
+  if(authMode==="signup"&&!result.data.session){authMessage.textContent="Бүртгэл үүслээ. Имэйлээр ирсэн баталгаажуулах холбоосыг дарна уу.";return}
+  if(authMode==="reset"){authMessage.textContent="Нууц үг амжилттай шинэчлэгдлээ. Одоо шинэ нууц үгээрээ нэвтэрнэ үү.";authForm.reset();openAuth("login");authMessage.textContent="Нууц үг шинэчлэгдлээ. Шинэ нууц үгээрээ нэвтэрнэ үү.";return}
+  if(result.data.user){authMessage.textContent="Амжилттай!";await showAccount(result.data.user);accountButton.textContent="Миний account"}
+});
+document.querySelector("#signOutButton").addEventListener("click",async()=>{
+  if(window.aquaSupabase)await window.aquaSupabase.auth.signOut();
+  accountButton.textContent="Нэвтрэх";authForm.reset();openAuth("login")
+});
+if(window.aquaSupabase){
+  window.aquaSupabase.auth.onAuthStateChange((_event,session)=>{
+    accountButton.textContent=session?"Миний account":"Нэвтрэх";
+    if(_event==="PASSWORD_RECOVERY"){openAuth("reset");authForm.elements.email.value=session?.user?.email||""}
+  })
+}
