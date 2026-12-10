@@ -123,3 +123,34 @@ body.dark .auth-tab{background:#203447;color:#dceaf5;border-color:#344b5e}
 body.dark .auth-tab.active{background:#087fbd;color:white}
 body.dark .order-item{border-color:#344b5e;color:#dceaf5}
 @media(max-width:480px){.auth-card{padding:22px}}
+
+
+/* Fix Cyrillic typography in account modal */
+.auth-card,
+.auth-card button,
+.auth-card input {
+  font-family: Arial, "Segoe UI", sans-serif;
+}
+.auth-tabs {
+  align-items: stretch;
+}
+.auth-tab {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  font-weight: 700;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+}
+.auth-card .primary {
+  min-height: 52px;
+  font-family: Arial, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  font-weight: 700;
+}
