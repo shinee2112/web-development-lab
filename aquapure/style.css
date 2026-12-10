@@ -431,3 +431,22 @@ body.dark .hero-product-details{color:#e4edf5}
 #openAiChat.white:active{transform:translateY(0)}
 #openAiChat.white:focus-visible{outline:3px solid #bdeaff;outline-offset:3px}
 @media(max-width:760px){#openAiChat.white{min-height:46px;padding:12px 18px;font-size:12px}}
+
+
+/* Customer filter replacement countdown */
+.filter-reminder{display:flex;align-items:center;gap:14px;margin:16px 0 22px;padding:16px;border:1px solid #cfe9f5;border-radius:14px;background:linear-gradient(120deg,#effaff,#fff);color:#173e59}
+.filter-reminder[hidden]{display:none!important}
+.filter-reminder-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#d8f2ff;font-size:22px}
+.filter-reminder-copy{flex:1;min-width:0}
+.filter-reminder-copy strong{font-size:14px;font-weight:900}
+.filter-reminder-copy p{margin:5px 0 9px;color:#587286;font-size:12px;line-height:1.5}
+.filter-days-left{flex:0 0 auto;color:#087fbd;font-size:13px;font-weight:900;text-align:right}
+.filter-progress{height:5px;overflow:hidden;border-radius:99px;background:#dcecf4}
+.filter-progress span{display:block;height:100%;border-radius:99px;background:#18a0d5;transition:width .35s ease}
+.filter-reminder.is-due{border-color:#f2c7c7;background:#fff5f5}
+.filter-reminder.is-due .filter-days-left{color:#c53030}
+.filter-reminder.is-due .filter-progress span{background:#dc5555}
+body.dark .filter-reminder{border-color:#35566b;background:linear-gradient(120deg,#172d3b,#1d2934);color:#e4edf5}
+body.dark .filter-reminder-copy p{color:#b8cbd8}
+body.dark .filter-progress{background:#304657}
+@media(max-width:520px){.filter-reminder{gap:9px;padding:12px}.filter-reminder-icon{flex-basis:34px;height:34px;font-size:18px}.filter-days-left{font-size:11px}}
