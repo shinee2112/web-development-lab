@@ -7,4 +7,4 @@ const uniquePlaces = photos => [...new Set(photos.map(photo => photo.place))].to
 const topPhotos = (photos, count = 3) => [...photos].sort((a,b) => b.likes - a.likes).slice(0, Math.max(0, count));
 const photoTitles = photos => photos.map(({ id, title }) => ({ id, title }));
 const paginate = (items, page = 1, pageSize = 6) => { const size = Math.max(1, pageSize); const current = Math.max(1, page); return { items: items.slice((current - 1) * size, current * size), page: current, pageSize: size, total: items.length, pages: Math.ceil(items.length / size) }; };
-window.PhotoTools = { filterByPlace, searchPhotos, sortByLikes, sortByDate, uniquePlaces, topPhotos, photoTitles, paginate };
+const groupByPlace = photos => Object.groupBy ? Object.groupBy(photos, photo => photo.place) : photos.reduce((groups, photo) => ({ ...groups, [photo.place]: [...(groups[photo.place] ?? []), photo] }), {});\nwindow.PhotoTools = { filterByPlace, searchPhotos, sortByLikes, sortByDate, uniquePlaces, topPhotos, photoTitles, paginate, groupByPlace };

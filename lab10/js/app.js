@@ -36,7 +36,7 @@ const renderCards = () => {
   const selected = placeFilter.value;
   placeFilter.innerHTML = '<option value="all">Бүх газар</option>' + places.map(place => `<option value="${escapeHTML(place)}">${escapeHTML(place)}</option>`).join("");
   placeFilter.value = places.includes(selected) ? selected : "all";
-  const groups = Object.groupBy ? Object.groupBy(album.photos, photo => photo.place) : album.photos.reduce((acc, photo) => ({ ...acc, [photo.place]: [...(acc[photo.place] ?? []), photo] }), {});
+  const groups = PhotoTools.groupByPlace(album.photos);
   $("#groupSummary").innerHTML = Object.entries(groups).map(([place, items]) => `<span>${escapeHTML(place)} · ${items.length}</span>`).join("");
 };
 photoGrid.addEventListener("click", event => {
