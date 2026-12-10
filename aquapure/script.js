@@ -287,7 +287,7 @@ async function showAccount(user){
     if(reminderSection){
       const latestPaid=paidOrdersForReminder[0];
       if(latestPaid){
-        const cycleDays=90;
+        const cycleDays=30;
         const startDate=new Date(latestPaid.created_at);
         const dueDate=new Date(startDate.getTime()+cycleDays*24*60*60*1000);
         const daysLeft=Math.ceil((dueDate.getTime()-Date.now())/(24*60*60*1000));
