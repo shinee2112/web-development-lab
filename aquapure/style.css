@@ -296,3 +296,13 @@ body.dark .customer-cancel-order{background:#482b32;border-color:#a94b56;color:#
 .admin-stock-editor button:disabled{opacity:.6;cursor:wait}
 body.dark .admin-stock-editor input{background:#101c28;border-color:#40576b;color:#e4edf5}
 body.dark .product-stock{color:#7ee0a3!important}
+
+
+/* Dismiss cancelled order from the customer's own history */
+.customer-order-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.customer-order-card-head>b{min-width:0}
+.customer-hide-order{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;margin:-7px -7px 0 0;border:0;border-radius:50%;background:#f1f4f6;color:#64748b;font-size:24px;line-height:1;cursor:pointer}
+.customer-hide-order:hover{background:#fee2e2;color:#b42323}
+.customer-hide-order:disabled{opacity:.5;cursor:wait}
+body.dark .customer-hide-order{background:#263746;color:#d8e2ec}
+body.dark .customer-hide-order:hover{background:#482b32;color:#ffd8dc}
